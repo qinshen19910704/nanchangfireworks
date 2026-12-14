@@ -20,11 +20,22 @@ Preview over local HTTP so the browser can load the optional light show module. 
 - `assets/site.js` and `assets/style.css` implement the layout and interactions. Factory links, product descriptions, navigation and contact links remain available without JavaScript. The inquiry form builds a draft in the visitor's mail app and also offers a copy option. There is no form submission endpoint or contact database. The only options carried in links are the topic, public category IDs and gallery filter.
 - `assets/factory/sky.js` is an original 24-second browser animation. It is loaded when requested. Keep its simulation label separate from the performance gallery. Users can pause, replay or seek, and reduced-motion mode starts paused.
 
+## The two brands and the 3D showroom
+
+The header, footer, company profile and icons use the original `images/logo.png` for After Dark Pyro. The original file is checksummed by `check.mjs`. The Nanjing Modern Drone wordmark and standalone symbol are separate outlined SVG files in `assets/brands/`. The company uses “Nanjing Modern Drone Manufacture” as the full display name for its show drone operation. Keep this wording in the factory descriptions, the two hero panels and the structured brand data.
+
+The homepages and factory pages support `#drone-3d` and `#fireworks-3d` links. `experience.mjs` contains the localized showroom UI. All rendering code is in `assets/experience/`.
+
+- `sculpt.js` creates a unitless display mesh inspired by the ECO aircraft photos. `air.js` and `bloom.js` draw the aircraft and animated light sculptures with WebGL 2. `software.js` provides a CPU rendering path if WebGL is unavailable. These visualizations illustrate appearance and have no engineering scale.
+- `stage.js` handles the cover views, gestures and rendering lifecycle. `offload.js` and `worker.js` keep the brief homepage motion off the UI thread where supported. The pre-rendered covers remain visible before interactivity and when JavaScript is disabled. Never remove the workshop and event photographs or their captions.
+- `room.js` runs the full-screen experience. Use the arrow keys, +, −, Home and Escape or the on-screen buttons. Drag to orbit and pinch to zoom. Reduced motion starts both modes paused.
+- `capture.js` renders a branded image locally when requested. `codes.js` contains only QR matrices for the eight localized home links. If these URLs change, regenerate them from the four canonical home URLs with the two showroom fragments and error correction level Q. Test each exported JPEG by decoding the QR code. Each code opens the corresponding showroom in the visitor’s language. The exported image preserves the chosen view.
+
 ## Photography and artwork
 
 - `photos.mjs` identifies the team's workshop, field and performance photos in `images/`. The gallery and image sitemap link to the originals. Use the same stem and aspect ratio in `assets/previews/` for thumbnails. Several large layouts also use a WebP version in `assets/factory/`. Keep photo captions, dimensions, and alternate text accurate in each language.
 - `assets/factory/liuyang-commons-990.webp` is a resized and compressed regional archive image from 2010. [Liuyang-Firework production-China](https://commons.wikimedia.org/wiki/File:Liuyang-Firework_production-China_-_panoramio.jpg) by HALUK COMERTEL is licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the linked attribution with the image. It illustrates regional heritage and does not depict our current premises.
-- The cover visuals, studio product illustration and six effect illustrations in `assets/factory/` use AI-generated art. Drone illustrations reference original company photographs. The themed backgrounds and packaging concept in `assets/img/` are illustrations as well. Keep factual workshop, product and event photography identifiable.
+- The 3D cover images and social cards are local renders. The six effect illustrations and earlier cover images in `assets/factory/` use AI-generated artwork. The themed backgrounds and packaging concept in `assets/img/` are illustrations as well. Keep factual workshop, product and event photography identifiable.
 - The site serves Space Grotesk and Barlow Condensed locally. Retain `Space-OFL.txt` and `Barlow-OFL.txt` with the fonts. The older Manrope assets also retain their license.
 
 ## Release checks

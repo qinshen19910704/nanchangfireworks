@@ -1,26 +1,28 @@
 import { icon } from './icons.mjs';
 import { escape as h } from './components.mjs';
 import { ranges } from './catalog.mjs';
+import {cover,launch,wings,nmd,pyro} from './experience.mjs';
 
 export function homePage(ctx,ui) {
  const {w,i,t,root}=ctx;
- const {url,button,link,kicker,playButton,panelPicture,plantPhoto,productArt,booking}=ui;
+ const {url,button,link,kicker,playButton,plantPhoto,booking}=ui;
  const product=ranges(t);
  const factories=[
    ['fireworks','bloom',t('Liuyang, China','湖南 · 浏阳','Liuyang, China','Liuyang, Chine'),
       t('Fireworks Factory','烟花工厂','Fábrica de pirotecnia','Usine de feux d’artifice')],
-   ['aircraft','drone',t('Nanjing, China','江苏 · 南京','Nankín, China','Nankin, Chine'),
+   ['aircraft','eco',t('Nanjing, China','江苏 · 南京','Nankín, China','Nankin, Chine'),
       t('Show Drone Factory','表演无人机工厂','Fábrica de drones','Usine de drones')]
  ];
  const explore=t('Explore factory','走进工厂','Ver fábrica','Découvrir l’usine');
- const portal=factories.map(([key,art,place,title],n)=>`<a href="${url(key)}" class="gate gate-${key}" id="${n?'drone':'fireworks'}">
-    ${panelPicture(art)}
-    <span class="gate-copy">
-      <span class="place"><i aria-hidden="true"></i>${place}</span>
+ const portal=factories.map(([key,art,place,title],n)=>`<div class="gate gate-${key}" id="${n?'drone':'fireworks'}">
+    ${cover(ctx,art)}
+    <div class="gate-top"><span class="place">${icon('pin')}${place}</span>${launch(ctx,!!n)}</div>
+    <a href="${url(key)}" class="gate-copy" draggable="false">
+      <span class="maker" lang="en">${n?wings(root,true,true,'')+nmd:'<i aria-hidden="true"></i>'+pyro}</span>
       <strong>${title}</strong>
-      <span class="go">${explore} ${icon('arrow')}</span>
-    </span>
- </a>`).join('');
+      <span class="gate-actions"><span class="go">${explore} ${icon('arrow')}</span><span class="move-hint js-only" aria-hidden="true">${icon('orbit')}${t('Drag to rotate','拖动画面旋转','Arrastra para girar','Glissez pour tourner')}</span></span>
+    </a>
+ </div>`).join('');
  const highlights=t([['1990','Year established'],['02','Factories in China'],['19','Fireworks categories'],['1,000+','Drones in formation']],
     [['1990','创立年份'],['02','自有工厂'],['19','烟花品类'],['1,000+','表演机群规模（架）']],
     [['1990','Año de fundación'],['02','Fábricas en China'],['19','Categorías de pirotecnia'],['1.000+','Drones en formación']],
@@ -59,8 +61,8 @@ export function homePage(ctx,ui) {
     <div class="line-menu" id="compliance">${button('catalog',w.catalog,'ink')}${link('oem',w.moreOem)}${link('export',w.nav.export)}</div>
    </div>
    <div class="line-panel" id="line-1"><div class="model-card">
-     <div class="line-art">${productArt()}</div>
-     <div class="line-copy">${kicker('Nanjing Modern Drone')}<h3>${t('ECO show drone','ECO 系列表演无人机','Dron de espectáculo ECO','Drone de spectacle ECO')}</h3>
+     <div class="line-art product-stage"><div class="product-brand">${wings(root)}</div>${cover(ctx,'studio')}${launch(ctx,true)}</div>
+     <div class="line-copy">${kicker(nmd)}<h3>${t('ECO show drone','ECO 系列表演无人机','Dron de espectáculo ECO','Drone de spectacle ECO')}</h3>
      <p>${t('Our Nanjing team manufactures and tests the aircraft for illuminated formations, from city festivals to international shows.','南京工厂生产并测试灯光编队用表演无人机。城市节庆与海外演出中，都能看到 ECO 系列的身影。','En Nankín fabricamos y probamos los drones que protagonizan las formaciones de luz de festivales y eventos internacionales.','Notre équipe de Nankin fabrique et teste les appareils destinés aux spectacles lumineux des festivals et événements internationaux.')}</p>
      ${button('aircraft',w.nav.aircraft,'ink')}</div>
    </div></div>

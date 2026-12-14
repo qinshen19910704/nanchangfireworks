@@ -1,10 +1,11 @@
 import { icon } from './icons.mjs';
 import { escape as h } from './components.mjs';
 import { ranges } from './catalog.mjs';
+import {cover,launch,wings,nmd,pyro} from './experience.mjs';
 
 export function fireworksPage(ctx,ui) {
  const {w,t,root}=ctx;
- const {link,button,heading,kicker,url,bread,booking,panelPicture,artwork}=ui;
+ const {link,button,heading,kicker,url,bread,booking,artwork}=ui;
  const title=t('Fireworks factory','浏阳烟花工厂','Fábrica de pirotecnia','Usine de feux d’artifice');
  const intro=t('In Liuyang, Hunan, we manufacture consumer and professional fireworks. Our factory produces both our After Dark Pyro range and private label collections.','在湖南浏阳，我们生产消费类烟花与专业演出烟花。工厂设有 After Dark Pyro 出口产品系列，也为客户提供自有品牌贴牌生产。','En Liuyang, Hunan, fabricamos pirotecnia de consumo y profesional. Nuestra fábrica produce tanto la gama After Dark Pyro como colecciones con la marca del cliente.','À Liuyang, dans le Hunan, nous fabriquons des feux grand public et professionnels. Notre usine produit la gamme After Dark Pyro ainsi que des collections sous la marque de nos clients.');
  const product=ranges(t);
@@ -32,10 +33,10 @@ export function fireworksPage(ctx,ui) {
  const credit=t('Resized for the web','已压缩适配网页','Tamaño adaptado para la web','Image redimensionnée pour le web');
  const heritage=t('Our story began in 1990. In Liuyang, our teams work across fireworks manufacturing, packaging and the design of live displays.','南昌烟花实业创立于 1990 年。扎根浏阳的团队覆盖烟花制造、品牌包装和大型焰火演出设计。','Nuestra historia comenzó en 1990. En Liuyang reunimos la fabricación de pirotecnia, el diseño de envases y la creación de espectáculos.','Notre histoire commence en 1990. À Liuyang, nos équipes assurent la fabrication des feux, la création des emballages et la conception de spectacles.');
  return `<section class="plant-hero pyro-hero"><div class="shell">
-  <div class="plant-info">${bread()}${kicker(t('Liuyang, Hunan','中国 · 湖南浏阳','Liuyang, Hunan','Liuyang, Hunan'))}
+  <div class="plant-info">${bread()}${kicker(pyro+' · '+t('Liuyang, Hunan','中国 · 湖南浏阳','Liuyang, Hunan','Liuyang, Hunan'))}
    <h1>${title}</h1><p>${intro}</p>
    <div class="btn-row">${button('catalog',w.catalog,'white')+link('contact?topic=export',w.quote)}</div>
-  </div><div class="plant-image">${panelPicture('bloom')}</div></div></section>
+  </div><div class="plant-image">${cover(ctx,'bloom')}${launch(ctx)}</div></div></section>
   <section class="section manufacture shell" id="ranges">
    ${heading(w.categories,title2,sub)}
    <div class="effect-grid">${product.map(([key,name],n)=>`<a class="effect" href="${url('catalog#'+key)}">
@@ -62,13 +63,13 @@ export function fireworksPage(ctx,ui) {
 }
 
 export function aircraftPage(ctx,ui) {
- const {w,t,photo}=ctx;
- const {link,button,kicker,heading,bread,productArt,plantPhoto,booking}=ui;
+ const {w,t,photo,root}=ctx;
+ const {link,button,kicker,heading,bread,plantPhoto,booking}=ui;
  const title=t('Show drone factory','表演无人机工厂','Fábrica de drones para espectáculos','Usine de drones de spectacle');
- const intro=t('We build the ECO series in Nanjing, China. Our Nanjing Modern Drone team manufactures, assembles and tests each aircraft for synchronized light shows.','南昌烟花实业旗下南京摩登航空在江苏南京生产 ECO 系列表演无人机。从整机装配到出厂测试，都由我们自己的工厂团队完成。','Fabricamos la serie ECO en Nankín, China. Nuestro equipo de Nanjing Modern Drone monta y prueba cada dron para espectáculos de luces sincronizados.','Nous fabriquons la série ECO à Nankin, en Chine. Notre équipe Nanjing Modern Drone assemble et teste chaque appareil pour les spectacles lumineux synchronisés.');
+ const intro=t('At Nanjing Modern Drone Manufacture, we build the ECO series for synchronized light shows. Our factory team assembles and tests each drone in Nanjing, China.','南京摩登航空（Nanjing Modern Drone Manufacture）是南昌烟花实业旗下的表演无人机工厂。ECO 系列从整机装配到出厂测试，都由我们在南京完成。','Fabricamos la serie ECO en Nankín, China. Nuestro equipo de Nanjing Modern Drone Manufacture monta y prueba cada dron para espectáculos de luces sincronizados.','Nous fabriquons la série ECO à Nankin, en Chine. Notre équipe de Nanjing Modern Drone Manufacture assemble et teste chaque appareil pour les spectacles lumineux synchronisés.');
  const talk=t('Ask about ECO drones','咨询整机采购','Consultar sobre drones ECO','Demander un devis ECO');
  const tour=t('See the workshop','查看装配车间','Ver el taller','Voir l’atelier');
- const labels=t(['Product illustration','Workshop photo','Show fleet'],['机型示意图','车间实拍','演出机群'],['Ilustración','Taller','Flota'],['Illustration','Atelier','Flotte']);
+ const labels=t(['3D illustration','Workshop photo','Show fleet'],['3D 外观示意','车间实拍','演出机群'],['Modelo 3D','Taller','Flota'],['Modèle 3D','Atelier','Flotte']);
  const stages=t([
     ['Assembly in Nanjing','Our factory team assembles the ECO aircraft in-house. The same production line prepares units for the fleets used by our own show team.'],
     ['From testing to rehearsal','Each aircraft is tested before leaving the workshop. The performance team then rehearses the choreography with the fleet on site.']
@@ -96,7 +97,7 @@ export function aircraftPage(ctx,ui) {
    <h1>${title}</h1><p>${intro}</p>
    <div class="btn-row">${button('contact?topic=hardware',talk)+link('#workshop',tour)}</div></div>
    <div class="factory-model"><div class="machine-views">
-    <div id="model-0" class="line-art">${productArt(true)}</div>
+    <div id="model-0" class="line-art product-stage"><div class="product-brand">${wings(root)}</div>${cover(ctx,'studio')}${launch(ctx,true)}</div>
     <div id="model-1">${plantPhoto('factory_assembly2')}</div>
     <div id="model-2">${plantPhoto('drone_daylight_array')}</div>
    </div><div class="switch js-only" role="group" aria-label="ECO">
@@ -104,7 +105,7 @@ export function aircraftPage(ctx,ui) {
    </div></div>
   </div></section>
   <section class="section shell split eco" id="eco"><figure>${ui.photograph('drone_takeoff')}<figcaption>${photo.photos[2].title} · ECO</figcaption></figure>
-   <div>${kicker('Nanjing Modern Drone')}<h2>${t('ECO series','ECO 系列','Serie ECO','Série ECO')}</h2>
+   <div>${kicker(nmd)}<h2>${t('ECO series','ECO 系列','Serie ECO','Série ECO')}</h2>
     <dl class="spec-list">${specs.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
     ${link('contact?topic=hardware',t('Request product information','索取机型资料','Pedir la ficha del modelo','Demander la fiche produit'))}
    </div>

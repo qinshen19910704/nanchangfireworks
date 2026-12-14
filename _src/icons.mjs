@@ -1,4 +1,10 @@
 const shapes = {
+ camera:'<path d="M5 6h2.5l1.8-2.6h5.4L16.5 6H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.9" r="4.2"/>',
+ cube:'<path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+ orbit:'<path d="M18 15c2.3-.8 4-2 4-3.5C22 9 17.5 7 12 7S2 9 2 11.5 6.5 16 12 16h2m-3-3 3 3-3 3"/>',
+ minus:'<path d="M5 12h14"/>',
+ topview:'<path d="M4 9 12 5 20 9 12 13 4 9ZM4 13l8 4 8-4M4 17l8 4 8-4"/>',
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
  pause:'<path stroke="none" fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/>',
  expand:'<path d="M8 4H4v4m16 0V4h-4M4 16v4h4m8 0h4v-4"/>',
  shift:'<path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>',

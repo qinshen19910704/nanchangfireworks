@@ -132,68 +132,7 @@ function renderPreview() {
   modal.addEventListener('close',()=>{if(!modal.open)show?.close()});
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden&&modal.open)show?.pause()});
 }
-// A short light pass aligned with the two square cover images.
-// Stop as soon as the layout changes or the visitor leaves the hero.
-function highlights() {
-  const stage=select('.duet');
-  if(!stage||!Element.prototype.animate||navigator.connection?.saveData)return;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const hover=matchMedia('(hover:hover) and (pointer:fine)');
-  const lights=[
-    [[23,162],[395,14],[67,45],[31,103],[358,94],[188,28],[114,103],[306,125],[150,143],[264,165],[15,207],[125,184],[362,195],[89,209],[223,192],[322,212],[169,207],[52,246],[303,235],[118,257],[348,244],[95,279],[267,313],[239,325],[151,315],[191,308],[210,130]],
-    [[48,57],[69,56],[85,50],[107,45],[132,41],[155,39],[176,41],[196,46],[212,52],[230,58],[245,60],[259,53],[273,47],[284,42],[296,39],[309,37],[322,36],[335,35],[348,34],[363,32],[378,30],[395,26],[413,23],[393,175],[369,184],[347,192],[314,204],[286,214],[212,184]]
-  ];
-  selectAll('.gate',stage).forEach((gate,i)=>{
-    const art=select('.portal-art',gate),image=select('img',art);
-    let pending=false;
-    function run(){
-      if(pending||reduce.matches||doc.hidden||stage.classList.contains('dragging')||stage.getBoundingClientRect().bottom<100)return;
-      pending=true;
-      const box=art.getBoundingClientRect(),img=image.getBoundingClientRect();
-      const side=Math.max(img.width,img.height),x=img.left-box.left+(img.width-side)/2;
-      const y=img.top-box.top+(img.height-side)*(i?.23:.38);
-      const layer=doc.createElement('span');
-      layer.className='shimmer';
-      layer.ariaHidden='true';
-      layer.style.cssText='width:'+side+'px;height:'+side+'px;left:'+x+'px;top:'+y+'px;';
-      const frag=doc.createDocumentFragment();
-      const glows=lights[i].map(([u,v],n)=>{
-        const pin=doc.createElement('i');
-        const main=n===lights[i].length-1;
-        const d=main?23:i?5.3:4.7;
-        pin.style.cssText='width:'+d+'%;left:'+u/4.2+'%;top:'+v/4.2+'%;';
-        if(main)pin.className='pulse';
-        frag.append(pin);
-        return pin;
-      });
-      layer.append(frag);
-      gate.append(layer);
-      glows.forEach((pin,n)=>{
-        const center=n===glows.length-1;
-        const delay=center?(i?1890:30):i?490+n*84:n*101+(n*46%270);
-        pin.animate([
-          {opacity:0,transform:'scale(.36)'},
-          {opacity:center?.66:.98,transform:'scale(1)',offset:.35},
-          {opacity:0,transform:i||center?'scale(.88)':'translateY(4px) scale(.45)'}
-        ],{duration:center?1380:i?620:880,delay,easing:'ease-out'});
-      });
-      const remove=()=>{layer.remove();pending=false;};
-      if(typeof ResizeObserver!=='undefined') {
-        const watcher=new ResizeObserver(()=>{
-          if(stage.classList.contains('dragging')||Math.abs(box.width-gate.offsetWidth)>2) layer.hidden=true;
-        });
-        watcher.observe(gate);
-        setTimeout(()=>watcher.disconnect(),4030);
-      }
-      setTimeout(remove,4040);
-    }
-    const start=()=>setTimeout(()=>requestAnimationFrame(run),410);
-    if(image.complete&&image.naturalWidth)start();
-    else image.addEventListener('load',start,{once:true});
-    gate.addEventListener('pointerenter',()=>{if(hover.matches)run();});
-  });
-}
- function gallery() {
+function gallery() {
   const dialog=select('.viewer');
   if (!dialog) return;
   const figures=selectAll('.gallery-item'), filters=selectAll('[data-filter]');
@@ -345,7 +284,6 @@ if (header) navigation();
 splitStage();
 lineup();
 renderPreview();
-highlights();
 gallery();
 catalog();
 inquiry();

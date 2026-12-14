@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { base, canonical, brand, legal, languages, email, telephone } from './site.mjs';
 import { escape as h } from './components.mjs';
+import { immersive, pyro, nmd } from './experience.mjs';
 const version = file => createHash('sha256').update(readFileSync(new URL('../assets/'+file, import.meta.url))).digest('hex').slice(0,9);
 export const previewRevision=version('factory/sky.js');
 const css=version('style.css'), js=version('site.js');
+const roomCss=version('experience/room.css'), roomScript=version('experience/room.js');
 function structured(ctx) {
   const {lang,page,w,i,m,photo}=ctx;
   const orgID = base+'#organization', siteID=base+'#website', website={'@id':siteID}, publisher={'@id':orgID};
@@ -13,7 +15,7 @@ function structured(ctx) {
   const graph = [];
   const plants=['fireworks','aircraft'].map((factory,j)=>({
     '@type':'Place','@id':canonical(factory,0)+'#factory',
-    name:j?'Nanjing Modern Drone':brand+' · '+w.nav.fireworks,
+    name:j?nmd:brand+' · '+w.nav.fireworks,
     url:canonical(factory,i),
     address:{'@type':'PostalAddress',addressLocality:j?'Nanjing':'Liuyang',addressRegion:j?'Jiangsu':'Hunan',addressCountry:'CN'}
   }));
@@ -21,10 +23,13 @@ function structured(ctx) {
     graph.push({
       '@type':'Organization','@id':orgID,name:brand,legalName:legal,location:plants,
       alternateName:['Nanchang Fireworks Industries','南昌烟花实业','南昌烟花实业有限公司'],
-      url:base, logo:{'@type':'ImageObject',url:base+'assets/factory/icon-512.png',width:512,height:512},
-      image:base+'assets/factory/nanchang-factories.jpg',foundingDate:'1990',email,telephone,
+      url:base, logo:{'@type':'ImageObject',url:base+'images/logo.png',width:630,height:770},
+      image:base+'assets/brands/factories.jpg',foundingDate:'1990',email,telephone,
       address:{'@type':'PostalAddress',streetAddress:'No. 1 Jiangjun Road',addressLocality:'Liuyang',addressRegion:'Hunan',postalCode:'410300',addressCountry:'CN'},
-      brand:{'@type':'Brand',name:'After Dark Pyro',url:canonical('catalog',i)},
+      brand:[
+        {'@type':'Brand',name:pyro,url:canonical('fireworks',i),logo:base+'images/logo.png'},
+        {'@type':'Brand',name:'Nanjing Modern Drone',alternateName:nmd,url:canonical('aircraft',i),logo:base+'assets/brands/nmd.svg'}
+      ],
       contactPoint:{'@type':'ContactPoint',contactType:'sales',telephone,email,url:canonical('contact',i)}
     });
   }
@@ -57,11 +62,11 @@ export function head(ctx) {
  const {lang,page,i,m,root} = ctx;
  const [title,desc]=m, url=canonical(page,i);
  const alternates = [...languages.map((l,j)=>[l.html,canonical(page,j)]),['x-default',canonical(page,0)]];
- const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/factory_assembly2.jpg',aircraft:'images/drone_takeoff.jpg',home:'assets/factory/nanchang-factories.jpg',fireworks:'assets/factory/fireworks.jpg',catalog:'assets/factory/fireworks.jpg',contact:'assets/factory/nanchang-factories.jpg'};
- const social=ogImages[page]||'assets/img/nanchang-fireworks.jpg';
+ const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/factory_assembly2.jpg',aircraft:'assets/brands/drone.jpg',home:'assets/brands/factories.jpg',contact:'assets/brands/factories.jpg'};
+ const social=ogImages[page]||'assets/brands/fireworks.jpg';
  const socialName=ctx.photo.photos.find(p=>p.path===social)?.alt||(
-   social.endsWith('/nanchang-factories.jpg')?brand+' · '+ctx.w.nav.fireworks+' / '+ctx.w.nav.aircraft:
-   social.endsWith('/fireworks.jpg')?brand+' · '+ctx.w.nav.fireworks:brand);
+   social.endsWith('/factories.jpg')?brand+' · '+pyro+' / '+nmd:
+   social.endsWith('/fireworks.jpg')?pyro+' · '+ctx.w.nav.fireworks:nmd+' · '+ctx.w.nav.aircraft);
  return `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,19 +85,21 @@ export function head(ctx) {
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${base+social}">
   <meta property="og:image:alt" content="${h(socialName)}">
-  ${social.startsWith('assets/factory/')?'<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">':''}
+  ${social.startsWith('assets/brands/')?'<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">':''}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${h(title)}">
   <meta name="twitter:description" content="${h(desc)}">
   <meta name="twitter:image" content="${base+social}">
   <meta name="twitter:image:alt" content="${h(socialName)}">
-  <link rel="icon" href="${root}assets/factory/icon-48.png" sizes="48x48">
-  <link rel="icon" href="${root}assets/factory/app.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="${root}assets/factory/icon-180.png">
+  <link rel="icon" href="${root}images/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="${root}images/logo.png">
+  ${page==='home'||page==='fireworks'?`<link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" href="${root}assets/experience/bloom-small.avif" fetchpriority="high">`:''}
   <link rel="preload" href="${root}assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
   ${ctx.i!==1&&page==='home'?'<link rel="preload" href="'+root+'assets/factory/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>':''}
   <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
+  ${immersive(page)?`<link rel="stylesheet" href="${root}assets/experience/room.css?v=${roomCss}">`:''}
   <script type="application/ld+json">${structured(ctx)}</script>
   <script src="${root}assets/site.js?v=${js}" defer></script>
+  ${immersive(page)?`<script src="${root}assets/experience/room.js?v=${roomScript}" type="module"></script>`:''}
 </head>`;
 }

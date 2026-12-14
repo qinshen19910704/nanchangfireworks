@@ -99,7 +99,7 @@ export function meta(t) {
     ],
     aircraft: [
       t('ECO Show Drone Factory & Manufacturer | Nanchang Fireworks','南京表演无人机工厂｜ECO 编队无人机厂家 · 南昌烟花实业','Fábrica de drones para espectáculos ECO | Nanchang Fireworks','Usine de drones de spectacle ECO | Nanchang Fireworks'),
-      t('Nanjing Modern Drone is our show drone factory in China. See the ECO performance drone, in-house assembly, testing and fleet applications. Contact the manufacturer.','南京摩登航空是南昌烟花实业旗下的表演无人机制造团队。了解南京工厂自主生产的 ECO 系列灯光秀无人机、装配与测试实拍、编队应用和整机采购。','Fabricamos drones de espectáculos ECO en Nankín. Conoce al equipo de Nanjing Modern Drone, el montaje, las pruebas y el uso en formaciones luminosas.','Nous fabriquons les drones de spectacle ECO à Nankin. Découvrez le modèle, notre atelier de montage, les essais et les applications en vol de formation.')
+      t('Nanjing Modern Drone Manufacture builds ECO light show drones in China. View the drone in 3D and see our Nanjing assembly line, testing and show fleets.','南京摩登航空（Nanjing Modern Drone Manufacture）是南昌烟花实业旗下的表演无人机工厂。360° 查看 ECO 灯光秀无人机外观，了解车间装配、整机测试和编队演出。','Fabricamos drones de espectáculos ECO en Nankín. Conoce al equipo de Nanjing Modern Drone Manufacture, el montaje, las pruebas y el uso en formaciones luminosas.','Nanjing Modern Drone Manufacture fabrique les drones de spectacle ECO à Nankin. Découvrez le modèle en 3D, notre atelier et nos formations en vol.')
     ],
     export: [
       t('Fireworks Export Orders & Lead Times | Nanchang Fireworks','烟花工厂出口与交期｜南昌烟花实业 After Dark Pyro','Exportación de pirotecnia y plazos | Nanchang Fireworks','Export de feux d’artifice et délais | Nanchang Fireworks'),

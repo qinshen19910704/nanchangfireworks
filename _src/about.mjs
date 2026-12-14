@@ -2,6 +2,7 @@ import { email, telephone, phone, legal } from './site.mjs';
 import { escape as h } from './components.mjs';
 import { homeCopy } from './home.mjs';
 import { icon } from './icons.mjs';
+import {wings,nmd,logo} from './experience.mjs';
 
 export function aboutPage(ctx,ui) {
  const {t,w}=ctx;
@@ -27,7 +28,9 @@ export function aboutPage(ctx,ui) {
         <p>${h(t('Our four fireworks teams cover production, export and display design. Nanjing Modern Drone manufactures our show aircraft and choreographs the fleets.','四支烟花团队分工负责生产、出口与演出设计。南京摩登航空负责表演无人机制造与编队演出。','Los importadores nos conocen por After Dark Pyro. Los organizadores trabajan con Fengxin y Nanjing Modern Drone. Nuestra oficina de Liuyang te pone en contacto con el equipo adecuado.','Les importateurs nous connaissent par After Dark Pyro. Les organisateurs travaillent avec Fengxin et Nanjing Modern Drone. Notre bureau à Liuyang vous oriente vers l’équipe adaptée.'))}</p>
        </div>
        <div class="team-list">${brands.map(([name,route,copy],n)=>`<a href="${url(route)}"${!n?' id="after-dark-pyro"':''}>
-         <small aria-hidden="true">0${n+1}</small><div><h3>${h(name)}</h3><p>${h(copy)}</p></div>${icon('northeast')}
+         <small aria-hidden="true">0${n+1}</small>
+         <div>${n===0||route==='aircraft'?`<div class="team-sign">${n===0?logo(ctx.root):wings(ctx.root,false,false,'')}</div>`:''}
+          <h3>${route==='aircraft'?nmd:h(name)}</h3><p>${h(copy)}</p></div>${icon('northeast')}
        </a>`).join('')}</div>
      </div></section>
      <section class="section contacts-block"><div class="shell split">

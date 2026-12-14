@@ -130,15 +130,33 @@ function formations(ctx,palette) {
     const h=(q+.5)/768*2-1;
     return {u:i/95,v:k/11,q,h,d:sqrt(max(0,1-h*h)),phi:q*2.39996323,k,seed:r(),phase:r()*TAU};
   });
-  // Sample the same silhouette used on the site's N mark.
-  const logo=new Path2D('M1 43 16 5h12l11 17L46 5h12L43 43H31L20 26 13 43Z');
-  const dots=[];
-  for(let k=0;k<37;k++)for(let j=0;j<54;j++){
-    const x=1+(j+.5+k%2*.5)*57/54,y=5+(k+.5)*38/37;
-    if(ctx.isPointInPath(logo,x,y))dots.push({
-      x:(x-29.5)*6.25,y:(y-24)*6.25,seed:r(),phase:r()*TAU,k
-    });
+  // Each point in the wing formation flies to a distinct place in the last scene.
+  const wing=new Path2D('M7 75 40 18C50 0 74-2 87 13L126 60Q130 66 137 65L118 91 179 60 146 116C137 130 114 130 101 118L81 97 47 120C42 124 37 126 28 126H0L69 43Z M93 31C86 62 87 60 56 67 87 74 86 72 93 105 100 72 99 74 130 67 99 60 100 62 93 31Z');
+  const tip=new Path2D('M103 32 141 7Q150 0 162 0H193L137 65Q130 68 124 61Z');
+  const wings=[],candle=[];
+  for(let k=0;k<41;k++)for(let j=0;j<63;j++){
+    const x=(j+.35+(k%2)*.5)*193/63,y=(k+.5)*126/41;
+    const cyan=ctx.isPointInPath(tip,x,y);
+    if(cyan||ctx.isPointInPath(wing,x,y,'evenodd'))wings.push({x:(x-96.5)*1.78,y:(y-63)*1.78,cyan});
   }
+  // A drone-light interpretation of the flame, three stars and open book on the
+  // original After Dark Pyro emblem. The original file is used intact on the site.
+  const flame=new Path2D('M0 60C-16 53 -7 35 0 17C3 35 16 50 0 60ZM-23 70Q0 64 23 70L15 113H-15Z');
+  const star=(x,y,r)=>sqrt(abs(x)/r)+sqrt(abs(y)/r)<1.17;
+  for(let iy=-20;iy<=20;iy++)for(let ix=-20;ix<=20;ix++){
+    const x=ix*5.5,y=iy*5.5;
+    if(x*x+y*y>110*110)continue;
+    const white=ctx.isPointInPath(flame,x,y)||star(x+13,y+60,11)||star(x-19,y+25,14)||star(x+20,y+3,19);
+    candle.push({x,y:y-20,white});
+  }
+  for(let side of [-1,1])for(let k=0;k<23;k++)for(let j=0;j<3;j++){
+    const u=k/22;
+    candle.push({x:side*u*117,y:105+25*u*u+j*5*(1-u)+10*exp(-10*u),white:false});
+  }
+  const dots=candle.map((end,j)=>{
+    const i=Math.floor(j*wings.length/candle.length);
+    return {start:wings[i],end,solo:j===0||Math.floor((j-1)*wings.length/candle.length)!==i,seed:r(),phase:r()*TAU};
+  });
   const light=(x,y,size,id,a)=>{
     if(a<.01)return;
     ctx.globalAlpha=limit(a);
@@ -199,14 +217,23 @@ function formations(ctx,palette) {
       const shimmer=1+.03*sin(2*phase);
       ctx.globalAlpha=.39*build;ctx.drawImage(halos[0],260,24,750,474);
       ctx.globalAlpha=.15*build;ctx.drawImage(halos[1],453,96,386,308);
+      const transform=smooth(19.13,21.03,t);
       for(const p of dots) {
         const f=smooth(.42*p.seed,.75+.25*p.seed,build);
-        const x=mix(402*sin(p.phase),p.x*cos(degrees)*shimmer,f);
-        const y=mix(272+ p.seed*66,p.y*shimmer,f);
+        const shift=smooth(.23*p.seed,.81+.19*p.seed,transform);
+        const travel=sin(shift*Math.PI);
+        if(!p.solo&&!shift)continue;
+        const dx=mix(p.start.x,p.end.x,shift)+66*sin(p.phase)*travel;
+        const dy=mix(p.start.y,p.end.y,shift)+55*cos(p.phase)*travel;
+        const x=mix(402*sin(p.phase),dx*cos(degrees)*shimmer,f);
+        const y=mix(272+p.seed*66,dy*shimmer,f);
         const px=640+x+f*(1-f)*135*sin(phase*2+p.phase),py=259+y+x*sin(degrees)*.18;
-        const g=limit(.48+.52*cos(phase*2-p.x*.017-p.y*.012));
-        const c=g>.88?2:g>.58?1:g>.21?10:0;
-        light(px,py,9.8+1.24*g,c,f*.97);
+        const g=limit(.48+.52*cos(phase*2-dx*.017-dy*.012));
+        const white=shift>.52?p.end.white:!p.start.cyan;
+        const c=white?9:shift<.52?1:g>.93?10:0;
+        const size=white&&shift>.53?15:shift>.53?9.45:11.35;
+        light(px,py,size+g,c,f*(p.solo?1:shift)*(white?.98:.86));
+        if(white&&shift>.53)light(px,py,24,9,f*.27);
       }
       for(let n=0;n<390;n++){
         const j=n%3;

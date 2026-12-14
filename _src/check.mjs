@@ -1,10 +1,22 @@
 import { strict as assert } from 'node:assert';
+import { createHash } from 'node:crypto';
 import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import { base, routes, languages, canonical, email, telephone } from './site.mjs';
+import { immersive, pyro, nmd } from './experience.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=name=>readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n');
+// The original customer-supplied logo must stay byte-for-byte intact.
+const heritage=readFileSync(path.join(root,'images/logo.png'));
+assert.equal(createHash('sha256').update(heritage).digest('hex'),'74ffe44b9d4c5892c420085fc5968da6cb4775eea9a3a59a02eaff3083504ba3');
+assert(read('404.html').includes('src="/images/logo.png"'));
+for(const module of ['room','stage','air','bloom','sculpt','software','worker','offload','capture','codes']){
+ const code=read('assets/experience/'+module+'.js');
+ for(const [,dependency] of code.matchAll(/(?:import\(|from |new URL\()'(\.{1,2}\/[^']+)'/g)) {
+   assert(existsSync(path.resolve(root,'assets/experience',dependency)),'Missing renderer dependency '+dependency);
+ }
+}
 const map=read('sitemap.xml');
 const pages=new Set([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]));
 const count=languages.length*Object.keys(routes).length;
@@ -35,6 +47,18 @@ for (const [page,files] of Object.entries(routes)) {
     has('name="twitter:image" content="'+social+'"');
     has('href="mailto:'+email+'"');
     has('href="tel:'+telephone+'"');
+    has('images/logo.png" type="image/png"');
+    has('class="heritage"');
+    has(pyro);
+    has(nmd);
+    assert(!/factory\/(?:app\.svg|mark\.svg|icon-\d+\.png)/.test(html),file+' unexpected identity');
+    if(immersive(page)){
+      has('id="showroom"');
+      has('assets/experience/room.js?v=');
+      has('assets/experience/room.css?v=');
+      if(page!=='aircraft')has('data-enter="fireworks"');
+      if(page!=='fireworks')has('data-enter="drone"');
+    }
     assert.equal(html.match(/<h1\b/g)?.length,1,'Expected one h1 in '+file);
     assert.equal(html.match(/rel="canonical"/g)?.length,1);
     assert.ok(!/noindex|undefined|NaN|localhost|127\.0\.0\.1|PLACEHOLDER/.test(html),file);
@@ -54,6 +78,10 @@ for (const [page,files] of Object.entries(routes)) {
     if (['home','aircraft','fireworks','about','contact'].includes(page)) {
       const org=graph.find(e=>e['@type']==='Organization');
       assert(org?.name==='Nanchang Fireworks'&&org?.alternateName.includes('南昌烟花实业'),file+' company name');
+      assert.equal(org.logo.url,base+'images/logo.png',file+' company logo');
+      assert.deepEqual(org.brand.map(b=>b.name),[pyro,'Nanjing Modern Drone'],file+' product brands');
+      assert.equal(org.brand[1].alternateName,nmd);
+      assert.equal(org.brand[1].logo,base+'assets/brands/nmd.svg');
       assert.deepEqual(org.location.map(plant=>plant.address.addressLocality),['Liuyang','Nanjing'],file+' factory cities');
       assert.deepEqual(org.location.map(plant=>plant.url),['fireworks','aircraft'].map(k=>canonical(k,i)),file+' factory URLs');
       if (page==='aircraft'||page==='fireworks') assert(org.location.some(plant=>plant.url===url&&plant['@id']===item.mentions['@id']));
