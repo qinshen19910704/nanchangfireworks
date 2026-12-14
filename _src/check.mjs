@@ -1,0 +1,89 @@
+import { strict as assert } from 'node:assert';
+import {readFileSync,existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import { base, routes, languages, canonical, email, telephone } from './site.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const read=name=>readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n');
+const map=read('sitemap.xml');
+const pages=new Set([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]));
+const count=languages.length*Object.keys(routes).length;
+assert.equal(pages.size,count,'Unexpected number of sitemap entries');
+assert.equal([...map.matchAll(/<loc>/g)].length,count,'Duplicate sitemap records');
+const imageMap=new Map([...map.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)]
+  .map(([,url,fields])=>[url,[...fields.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1])]));
+assert.equal(read('CNAME').trim(),new URL(base).hostname);
+assert.equal(read('robots.txt').trim(),'User-agent: *\nAllow: /\n\nSitemap: '+base+'sitemap.xml');
+const titles=new Set(), descriptions=new Set();
+let links=0;
+const expected=new Map();
+const site = new URL(base);
+for (const [page,files] of Object.entries(routes)) {
+  for (const [i,file] of files.entries()) {
+    const html=read(file), url=canonical(page,i), lang=languages[i].html;
+    const has=snippet=>assert.ok(html.includes(snippet),file+' missing '+snippet);
+    assert.ok(pages.has(url),'Not in sitemap '+url);
+    has('<html lang="'+lang+'"');
+    has('rel="canonical" href="'+url+'"');
+    has('property="og:url" content="'+url+'"');
+    has('href="mailto:'+email+'"');
+    has('href="tel:'+telephone+'"');
+    assert.equal(html.match(/<h1\b/g)?.length,1,'Expected one h1 in '+file);
+    assert.equal(html.match(/rel="canonical"/g)?.length,1);
+    assert.ok(!/noindex|undefined|NaN|localhost|127\.0\.0\.1|PLACEHOLDER/.test(html),file);
+    has('name="robots" content="index, follow, max-image-preview:large"');
+    assert.equal(html.match(/rel="alternate"/g)?.length,5);
+    for (const [j,other] of languages.entries()) {
+      has('rel="alternate" hreflang="'+other.html+'" href="'+canonical(page,j)+'"');
+    }
+    has('rel="alternate" hreflang="x-default" href="'+canonical(page,0)+'"');
+    const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const desc=html.match(/name="description" content="([^"]+)"/)?.[1];
+    assert(title&&desc,file);
+    titles.add(title); descriptions.add(desc);
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'];
+    const item=graph.find(e=>e['@id']===url+'#page' && e.url===url && e.inLanguage===lang);
+    assert(item,file);
+    if (page==='gallery') {
+      assert(item.image.length>0);
+      assert.deepEqual(imageMap.get(url),item.image.map(v=>v.contentUrl),file+' image map');
+      for (const photo of item.image) has('href="'+(file.includes('/')?'../':'')+photo.contentUrl.slice(base.length)+'"');
+    }
+    if (['export','oem','drones'].includes(page)) assert(item.mainEntity?.name,file+' service name');
+    for (const m of html.matchAll(/data-src="([\w-]+)"/g)) {
+      for (const suffix of ['.webp','-sm.webp']) assert(existsSync(path.join(root,'assets/img',m[1]+suffix)),file+' missing scene');
+    }
+    if(page==='home'){
+      assert(graph.find(e=>e['@type']==='WebSite'));
+      assert(graph.find(e=>e['@type']==='Organization' && e.email===email));
+      for(const id of ['top','problem','group','drone','fireworks','catalog','compliance','process','compare','gallery','contact'])has('id="'+id+'"');
+    }else assert(graph.find(e=>e['@type']==='BreadcrumbList'));
+    const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(ids).size,ids.length,'Duplicate ids '+file);
+    const reached=new Set();
+    for (const m of html.matchAll(/\s(?:href|src|srcset|action)="([^"]+)"/g)) {
+      if(/^(mailto|tel):/.test(m[1]))continue;
+      const u=new URL(m[1],url);
+      assert.equal(u.origin,site.origin,'Unexpected remote resource or destination in '+file);
+      const dest=u.pathname.slice(1)||'index.html';
+      const local=path.resolve(root,dest);
+      assert(local.startsWith(root) && existsSync(local),file+' broken link to '+dest);
+      if (u.hash) assert(read(dest).includes('id="'+u.hash.slice(1)+'"'),file+' missing target '+dest+u.hash);
+      links++;
+      if (dest.endsWith('.html') && !m[0].includes('https://'))reached.add(dest);
+    }
+    expected.set(file,reached);
+    for(const im of html.matchAll(/<img\b[^>]*>/g)) {
+      assert(im[0].includes('alt=')&&im[0].includes('width=')&&im[0].includes('height='),'Missing image attributes in '+file);
+    }
+  }
+}
+assert.equal(titles.size,count,'Duplicate page titles');
+assert.equal(descriptions.size,count,'Duplicate page descriptions');
+const found=new Set(['index.html']);
+for(const page of found) {
+ for(const file of expected.get(page))found.add(file);
+}
+assert.equal(found.size,count,'Orphan pages');
+assert(read('404.html').includes('noindex'));
+console.log(`Passed: ${found.size} reachable pages, ${titles.size} titles, ${descriptions.size} descriptions, ${links} URL references. All language alternates, canonicals, JSON-LD, contacts, legacy anchors and sitemap entries checked.`);

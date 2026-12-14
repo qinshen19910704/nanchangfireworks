@@ -1,0 +1,82 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { base, canonical, brand, legal, languages, email, telephone } from './site.mjs';
+import { escape as h } from './components.mjs';
+const version = file => createHash('sha256').update(readFileSync(new URL('../assets/'+file, import.meta.url))).digest('hex').slice(0,9);
+const css=version('style.css'), js=version('site.js');
+function structured(ctx) {
+  const {lang,page,w,i,m,photo}=ctx;
+  const orgID = base+'#organization', siteID=base+'#website', website={'@id':siteID}, publisher={'@id':orgID};
+  const url = canonical(page,i);
+  const [title,description]=m;
+  const graph = [];
+  if (['home','about','contact'].includes(page)) {
+    graph.push({
+      '@type':'Organization','@id':orgID,name:brand,legalName:legal,
+      alternateName:['Nanchang Fireworks Industries','南昌烟花实业','南昌烟花实业有限公司'],
+      url:base, logo:{'@type':'ImageObject',url:base+'assets/nanchang-fireworks.png',width:512,height:512},
+      image:base+'assets/img/nanchang-fireworks.jpg',foundingDate:'1990',email,telephone,
+      address:{'@type':'PostalAddress',streetAddress:'No. 1 Jiangjun Road',addressLocality:'Liuyang',addressRegion:'Hunan',postalCode:'410300',addressCountry:'CN'},
+      brand:{'@type':'Brand',name:'After Dark Pyro',url:canonical('catalog',i)},
+      contactPoint:{'@type':'ContactPoint',contactType:'sales',telephone,email,url:canonical('contact',i)}
+    });
+  }
+  if(page==='home') {
+    graph.push({'@type':'WebSite', ...website,url:base,name:brand,alternateName:['南昌烟花实业','Nanchang Fireworks Industries'],publisher,inLanguage:languages.map(l=>l.html)});
+  }
+  const item = {'@type':{about:'AboutPage',gallery:'ImageGallery',catalog:'CollectionPage',contact:'ContactPage'}[page] || 'WebPage',
+    '@id':url+'#page',url,name:title,description,inLanguage:lang.html,isPartOf:website,publisher};
+  if(['home','about','contact'].includes(page)) item.about=publisher;
+  if(page!=='home') {
+    const path=['home',...(['catalog','oem'].includes(page)?['export']:[]),page];
+    item.breadcrumb={'@id':url+'#breadcrumb'};
+    graph.push({'@type':'BreadcrumbList',...item.breadcrumb,itemListElement:path.map((p,j)=>({
+      '@type':'ListItem',position:j+1,name:w.nav[p],item:canonical(p,i)
+    }))});
+  }
+  if(page==='gallery') {
+    item.image=photo.photos.map(p=>({'@type':'ImageObject',contentUrl:base+p.path,caption:p.alt,name:p.title,width:p.w,height:p.h}));
+  }
+  if(['export','oem','drones'].includes(page)) {
+    item.mainEntity={'@type':'Service',name:ctx.serviceTitle,description,provider:publisher,url};
+  }
+  graph.push(item);
+  return JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c');
+}
+export function head(ctx) {
+ const {lang,page,i,m,root} = ctx;
+ const [title,desc]=m, url=canonical(page,i);
+ const alternates = [...languages.map((l,j)=>[l.html,canonical(page,j)]),['x-default',canonical(page,0)]];
+ const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/drone_team_seasia.jpg'};
+ const social=ogImages[page]||'assets/img/nanchang-fireworks.jpg';
+ return `<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${h(title)}</title>
+  <meta name="description" content="${h(desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#080b13">
+  <link rel="canonical" href="${url}">
+  ${alternates.map(([code,url])=>`<link rel="alternate" hreflang="${code}" href="${url}">`).join('\n  ')}
+  <meta property="og:site_name" content="${brand}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="${lang.og}">
+  ${languages.filter(l=>l.id!==lang.id).map(l=>`<meta property="og:locale:alternate" content="${l.og}">`).join('\n  ')}
+  <meta property="og:title" content="${h(title)}">
+  <meta property="og:description" content="${h(desc)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${base+social}">
+  <meta property="og:image:alt" content="${h(ctx.photo.photos.find(p=>p.path===social)?.alt||brand)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${h(title)}">
+  <meta name="twitter:description" content="${h(desc)}">
+  <meta name="twitter:image" content="${base+social}">
+  <link rel="icon" href="${root}assets/icon.png" sizes="48x48">
+  <link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="${root}assets/touch.png">
+  <link rel="preload" href="${root}assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
+  <script type="application/ld+json">${structured(ctx)}</script>
+  <script src="${root}assets/site.js?v=${js}" defer></script>
+</head>`;
+}
