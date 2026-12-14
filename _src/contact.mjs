@@ -6,15 +6,16 @@ import { icon } from './icons.mjs';
 export function contactPage(ctx, ui) {
  const {t,w,i}=ctx;
  const {bread,kicker}=ui;
- const title=t('Get a quote','联系与询价','Pide un presupuesto','Demander un devis');
- const intro=t('Tell our Liuyang office what you’re sourcing or where you’re planning a show. You can also email or call us directly.','无论是烟花选品、贴牌包装还是无人机演出，都可以在这里整理需求，或直接发邮件、致电浏阳办公室。','Cuéntanos qué productos buscas o dónde será el evento. También puedes escribir o llamar a nuestra oficina de Liuyang.','Indiquez les produits recherchés ou le lieu du spectacle. Vous pouvez aussi joindre notre bureau de Liuyang par e-mail ou par téléphone.');
+ const title=t('Contact our factories','联系工厂','Habla con las fábricas','Contactez nos usines');
+ const intro=t('Contact our teams in Liuyang and Nanjing about fireworks, ECO show drones or a live performance.','联系浏阳烟花工厂或南京表演无人机工厂。选择咨询方向后，邮件草稿会带上你的需求。','Habla con nuestros equipos en Liuyang y Nankín sobre pirotecnia, drones ECO o espectáculos.','Contactez nos équipes à Liuyang et à Nankin pour les feux d’artifice, les drones ECO ou un spectacle.');
  const topics={
+   hardware:t('ECO show drones','ECO 表演无人机采购','Drones de espectáculo ECO','Drones de spectacle ECO'),
    catalog:t('Fireworks catalog','索取烟花目录','Catálogo de pirotecnia','Catalogue de feux'),
-   export:t('Fireworks export','烟花出口','Exportación de pirotecnia','Export de feux d’artifice'),
+   export:t('Fireworks manufacturing','烟花生产与出口','Fabricación de pirotecnia','Fabrication de feux'),
    oem:t('OEM & private label','OEM 贴牌','OEM y marca propia','OEM et marque propre'),
    drones:t('Drone light show','无人机灯光秀','Espectáculo de drones','Spectacle de drones'),
    combined:t('Drones & fireworks','无人机与烟花联动','Drones y pirotecnia','Drones et pyrotechnie'),
-   other:t('General inquiry','其他咨询','Consulta general','Demande générale')
+   other:t('General inquiry','综合咨询','Consulta general','Demande générale')
  };
  const labels=t(
     ['Name','Company','Email','Country or market','Interested in','Project details','Optional'],
@@ -53,7 +54,7 @@ export function contactPage(ctx, ui) {
       <form class="enquiry js-only" action="mailto:${email}" method="post" enctype="text/plain"
         data-to="${email}" data-ready="${h(ready)}" data-done="${h(done)}" data-manual="${h(manual)}" data-invalid="${h(invalid)}">
        <div class="field"><label for="topic">${labels[4]}</label><select id="topic" name="topic">
-          ${Object.entries(topics).map(([key,name])=>`<option value="${key}"${key==='export'?' selected':''}>${h(name)}</option>`).join('')}
+          ${Object.entries(topics).map(([key,name])=>`<option value="${key}"${key==='other'?' selected':''}>${h(name)}</option>`).join('')}
        </select></div>
        <div class="contact-ranges" hidden data-ranges="${h(JSON.stringify(Object.fromEntries(ranges(t).map(([id,name])=>[id,name]))))}">
          <span>${h(selected)}</span><strong></strong>
@@ -61,7 +62,7 @@ export function contactPage(ctx, ui) {
        <div class="form-two">${field(0,'name','name')}${field(1,'company','organization',false)}</div>
        <div class="form-two">${field(2,'email','email',true,'email')}${field(3,'market','country-name')}</div>
        <div class="field"><label for="message">${labels[5]} <small>(${labels[6]})</small></label>
-        <textarea id="message" name="message" rows="4" maxlength="2500" placeholder="${orderHint}" data-order="${orderHint}" data-event="${eventHint}" data-general="${generalHint}"></textarea>
+        <textarea id="message" name="message" rows="4" maxlength="2500" placeholder="${orderHint}" data-hardware="${h(t('Fleet size, destination and preferred delivery date','机队规模、交付地点和期望交期','Tamaño de la flota, destino y fecha de entrega','Taille de la flotte, destination et date de livraison'))}" data-order="${orderHint}" data-event="${eventHint}" data-general="${generalHint}"></textarea>
        </div>
        <p class="guidance">${h(guidance)}</p>
        <div class="btn-row"><button type="submit" class="btn primary">${open}${icon('northeast')}</button>

@@ -1,68 +1,80 @@
 import { icon } from './icons.mjs';
 import { escape as h } from './components.mjs';
-import { homeCopy } from './home.mjs';
+import { ranges } from './catalog.mjs';
 
 export function homePage(ctx,ui) {
  const {w,i,t,root}=ctx;
- const c=homeCopy(t);
- const {url,artwork,button,link,kicker,heading,stats,steps,comparison,packaging,booking,galleryPreview}=ui;
- const slides=['golden-sky','dragon','finale'];
- const scenes=slides.map((name,n)=>`<button type="button" class="scene" data-slide="${n}" aria-label="${h(c.scenes[n])}" aria-pressed="${n===0}">
-   <img src="${root}assets/img/${name}-thumb.webp" width="92" height="56" alt="" fetchpriority="low"></button>`).join('');
- const cards=c.services.map(([tag,name,desc],n)=>{
-   let target=n?'drones':'export', action=n?w.moreShow:w.more;
-   return `<article class="service" id="${n?'drone':'fireworks'}">
-      <a class="service-img" href="${url(target)}" aria-label="${h(action)}">
-        ${n?ui.photograph(2):artwork('finale','','',false,true)}
-        <span class="circle">${icon('northeast')}</span>
-      </a>
-      <div class="service-desc">
-         <span class="mini">0${n+1} <span>/</span> ${h(tag)}</span>
-         <h3>${h(name)}</h3><p>${h(desc)}</p>
-         <div class="actions">${link(target,action)}${n?'':link('catalog',w.catalog,'subtle')}</div>
-      </div>
-    </article>`;
- }).join('');
- return `<section class="hero" aria-labelledby="welcome">
-    <div class="backdrops" aria-hidden="true" data-base="${root}assets/img/">
-     ${artwork(slides[0],'','active',true)}
-     ${slides.slice(1).map(s=>`<div class="art" data-src="${s}"></div>`).join('')}
-    </div>
-    <div class="shell hero-inner">
-      <div class="intro">
-         ${kicker(c.eyebrow)}
-         <h1 id="welcome"><span>${h(c.title[0])} <em>&amp;</em></span> <span>${h(c.title[1])}</span></h1>
-         <p>${h(c.intro)}</p>
-         <div class="btn-row">
-           ${button('catalog',w.catalog)}
-           <a class="btn ghost" href="${url('gallery')}">${icon('grid')}${h(w.viewGallery)}</a>
-         </div>
-      </div>
-      <div class="hero-tools" role="group" aria-label="${w.views}">
-        <div class="pager">
-          <button type="button" class="circle" data-move="-1" aria-label="${w.prev}">${icon('arrow','flip')}</button>
-          <button type="button" class="circle" data-move="1" aria-label="${w.next}">${icon('arrow')}</button>
-          <span class="position" aria-hidden="true"><b>01</b><i></i>03</span>
-          <span class="sr" data-scene-title aria-live="polite">${h(c.scenes[0])}</span>
-        </div>
-        <div class="scenes">${scenes}</div>
-      </div>
-      <a class="scroll-link" href="#group">${w.jump} ${icon('down')}</a>
-    </div>
-   </section>
-   ${stats(c.facts)}
-   <section class="section business" id="problem">
-     <div class="shell">
-       ${heading(c.kicker,c.heading,c.overview,link('about',w.moreAbout))}
-       <div class="service-grid" id="catalog">${cards}</div>
-     </div>
-   </section>
-   ${packaging(c.oemTitle,c.oemIntro,link('oem',w.moreOem))}
-   ${galleryPreview(c.galleryTitle,c.galleryText)}
-   ${comparison(c.compareTitle,c.compareIntro,ctx.plans,`<div id="compliance" class="doc-link">${link('export#compliance',t('Product documentation by market','查看各市场的产品文件说明','Documentación por mercado','Documents par marché'))}</div>`)}
-   ${steps(c.processTitle,c.steps)}
-   ${booking()}`;
+ const {url,button,link,kicker,playButton,panelPicture,plantPhoto,productArt,booking}=ui;
+ const product=ranges(t);
+ const factories=[
+   ['fireworks','bloom',t('Liuyang, China','湖南 · 浏阳','Liuyang, China','Liuyang, Chine'),
+      t('Fireworks Factory','烟花工厂','Fábrica de pirotecnia','Usine de feux d’artifice')],
+   ['aircraft','drone',t('Nanjing, China','江苏 · 南京','Nankín, China','Nankin, Chine'),
+      t('Show Drone Factory','表演无人机工厂','Fábrica de drones','Usine de drones')]
+ ];
+ const explore=t('Explore factory','走进工厂','Ver fábrica','Découvrir l’usine');
+ const portal=factories.map(([key,art,place,title],n)=>`<a href="${url(key)}" class="gate gate-${key}" id="${n?'drone':'fireworks'}">
+    ${panelPicture(art)}
+    <span class="gate-copy">
+      <span class="place"><i aria-hidden="true"></i>${place}</span>
+      <strong>${title}</strong>
+      <span class="go">${explore} ${icon('arrow')}</span>
+    </span>
+ </a>`).join('');
+ const highlights=t([['1990','Year established'],['02','Factories in China'],['19','Fireworks categories'],['1,000+','Drones in formation']],
+    [['1990','创立年份'],['02','自有工厂'],['19','烟花品类'],['1,000+','表演机群规模（架）']],
+    [['1990','Año de fundación'],['02','Fábricas en China'],['19','Categorías de pirotecnia'],['1.000+','Drones en formación']],
+    [['1990','Création'],['02','Usines en Chine'],['19','Catégories de feux'],['1 000+','Drones en formation']]);
+ const homeTitle=t('We manufacture fireworks and show drones.','我们在浏阳造烟花，在南京造表演无人机。','Fabricamos pirotecnia y drones para espectáculos.','Nous fabriquons des feux d’artifice et des drones de spectacle.');
+ const intro=t('Nanchang Fireworks began in 1990. Our Liuyang factory makes consumer and professional fireworks. In Nanjing, we build and test the ECO light show drones that fly in our own performances.','南昌烟花实业创立于 1990 年。浏阳工厂生产消费类烟花和专业演出烟花，南京工厂生产、装配并测试 ECO 系列表演无人机。我们的演出团队也使用这些设备完成空中编队。','Nanchang Fireworks nació en 1990. Producimos pirotecnia de consumo y profesional en Liuyang. En Nankín fabricamos y probamos los drones ECO que vuelan en nuestros espectáculos.','Créée en 1990, Nanchang Fireworks produit des feux pour les particuliers et les professionnels à Liuyang. À Nankin, nous fabriquons et testons les drones ECO utilisés dans nos spectacles.');
+ const show=t('From the factory to the sky','从工厂到演出现场','De la fábrica al cielo','De l’usine au ciel');
+ const selector=t('What we make','工厂产品','Nuestros productos','Nos produits');
+ const selected=t(['Fireworks','Show drones'],['烟花系列','表演无人机'],['Pirotecnia','Drones'],['Feux d’artifice','Drones']);
+ return `<div class="stage">
+   <div class="duet">
+    ${portal}
+    <div class="divider js-only"><div class="drag" role="slider" tabindex="0" aria-valuenow="50" aria-valuemin="36" aria-valuemax="64" aria-label="${t('Adjust the factory split','调整两座工厂的画面占比','Ajustar vista de las fábricas','Ajuster la vue des usines')}">${icon('shift')}</div></div>
+   </div>
+   <div class="deck wide">
+     <div class="signature"><span aria-hidden="true"></span>${t('<div><span class="long-since">Manufacturing </span>since 1990</div>','南昌烟花实业 · 始于 1990 年','<div><span class="long-since">Fabricantes </span>desde 1990</div>','<div><span class="long-since">Fabricant </span>depuis 1990</div>')}</div>
+     <a class="scroll" href="#group" aria-label="${w.jump}">${icon('down')}</a>
+     ${playButton()}
+   </div>
+ </div>
+ <section class="identity shell section" id="group">
+   <div class="identity-row" id="problem">
+    <div>${kicker(w.identity)}<h1>${i===1?homeTitle.replace('，','，<br>'):homeTitle}</h1></div>
+    <div class="lead-block"><p>${intro}</p>${link('about',w.moreAbout)}</div>
+   </div>
+   <dl class="figures" id="compare">${highlights.map(([num,unit])=>`<div><dt>${unit}</dt><dd>${num}</dd></div>`).join('')}</dl>
+ </section>
+ <section class="lineup section" id="catalog"><div class="shell">
+   <div class="lineup-head"><h2>${selector}</h2>
+    <div class="switch js-only" role="group" aria-label="${selector}">${selected.map((s,n)=>`<button type="button" aria-pressed="${n===0}" data-switch="${n}" aria-controls="line-${n}">${s}</button>`).join('')}</div>
+   </div>
+   <div class="line-panel" id="line-0">
+    <div class="effect-grid">${[0,1,5].map((n,m)=>`<a class="effect" href="${url('catalog#'+product[n][0])}">
+       <div class="effect-shot"><span class="tile-effects fx-${n}"></span></div>
+       <small>0${m+1} / After Dark Pyro</small><strong>${h(product[n][1])}${icon('northeast')}</strong></a>`).join('')}</div>
+    <div class="line-menu" id="compliance">${button('catalog',w.catalog,'ink')}${link('oem',w.moreOem)}${link('export',w.nav.export)}</div>
+   </div>
+   <div class="line-panel" id="line-1"><div class="model-card">
+     <div class="line-art">${productArt()}</div>
+     <div class="line-copy">${kicker('Nanjing Modern Drone')}<h3>${t('ECO show drone','ECO 系列表演无人机','Dron de espectáculo ECO','Drone de spectacle ECO')}</h3>
+     <p>${t('Our Nanjing team manufactures and tests the aircraft for illuminated formations, from city festivals to international shows.','南京工厂生产并测试灯光编队用表演无人机。城市节庆与海外演出中，都能看到 ECO 系列的身影。','En Nankín fabricamos y probamos los drones que protagonizan las formaciones de luz de festivales y eventos internacionales.','Notre équipe de Nankin fabrique et teste les appareils destinés aux spectacles lumineux des festivals et événements internationaux.')}</p>
+     ${button('aircraft',w.nav.aircraft,'ink')}</div>
+   </div></div>
+ </div></section>
+ <section class="bridge section" id="process"><div class="shell">
+   <div class="bridge-text">${kicker(w.nav.drones)}<h2>${show}</h2>
+     <p>${t('Our aerial team choreographs each formation. Our fireworks designers compose the finale to the same score.','我们的无人机团队将图案编排成队形，焰火设计团队为同一段音乐编写焰火终章。','El equipo de drones diseña las formaciones y nuestros especialistas en pirotecnia crean un final al ritmo de la misma música.','Notre équipe de drones compose les figures. Les concepteurs de feux préparent le final sur la même partition.')}</p>
+     ${link('drones',w.moreShow)}</div>
+   <div class="scene-photo" id="gallery"><a href="${url('gallery')}">${plantPhoto('drone_westin')}
+      <span>${w.viewGallery}${icon('northeast')}</span></a></div>
+ </div></section>
+ ${booking()}`;
 }
+
 export function galleryPage(ctx,ui) {
  const {photo,w}=ctx;
  return `${ui.pageHero({title:photo.title,description:photo.text,tag:w.galleryLabel})}

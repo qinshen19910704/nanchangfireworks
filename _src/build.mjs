@@ -6,8 +6,8 @@ import {plans} from './home.mjs';
 import {photography} from './photos.mjs';
 import {components} from './components.mjs';
 import {homePage, galleryPage} from './landing.mjs';
-import {head} from './head.mjs';
-import {collectionArt} from './art.mjs';
+import {head,previewRevision} from './head.mjs';
+import {fireworksPage,aircraftPage} from './factories.mjs';
 import {catalogPage} from './catalog.mjs';
 import {exportPage, oemPage} from './export.mjs';
 import {contactPage} from './contact.mjs';
@@ -20,15 +20,15 @@ const save=(file,data)=>{
  fs.mkdirSync(path.dirname(out),{recursive:true});
  fs.writeFileSync(out,data.trim().replace(/[ \t]+$/gm,'')+'\n');
 };
-for (const [key,image] of Object.entries(collectionArt())) save('assets/img/series-'+key+'.svg',image);
-const templates={home:homePage,export:exportPage,catalog:catalogPage,oem:oemPage,drones:dronePage,gallery:galleryPage,about:aboutPage,contact:contactPage};
+
+const templates={home:homePage,fireworks:fireworksPage,aircraft:aircraftPage,export:exportPage,catalog:catalogPage,oem:oemPage,drones:dronePage,gallery:galleryPage,about:aboutPage,contact:contactPage};
 const urls=[];
 for(const [i,lang] of languages.entries()) {
  const t=(...values)=>{
   if (values.length!==4 || !values[i]) throw new Error('Check translations for '+values[0]);
   return values[i];
  };
- const common={i,lang,t,w:words(t),photo:photography(t),plans:plans(t)};
+ const common={i,lang,t,previewRevision,w:words(t),photo:photography(t),plans:plans(t)};
  for (const [page,render] of Object.entries(templates)) {
     const file=routes[page][i];
     const ctx={...common,page,m:meta(t)[page],root:file.includes('/')?'../':''};
@@ -45,6 +45,7 @@ ${head(ctx)}
   </main>
   ${ui.footer()}
   ${withDialog?ui.photoDialog():''}
+  ${['home','drones'].includes(page)?ui.showDialog():''}
 </body>
 </html>`;
     if (doc.includes('undefined') || doc.includes('NaN')) throw new Error(file);
@@ -73,11 +74,11 @@ save('404.html',`<!DOCTYPE html>
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="robots" content="noindex">
  <title>Page not found | Nanchang Fireworks</title>
- <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+ <link rel="icon" href="/assets/factory/app.svg" type="image/svg+xml">
  <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body class="not-found">
- <main><img alt="" src="/assets/burst.svg" width="80" height="80"><p class="mini">Nanchang Fireworks · 404</p><h1>Page not found</h1>
+ <main><img alt="" src="/assets/factory/mark.svg" width="80" height="80"><p class="mini">Nanchang Fireworks · 404</p><h1>Page not found</h1>
  <div class="btn-row"><a href="/" class="btn primary">Home</a><a href="/zh.html" class="btn ghost" lang="zh-Hans">中文首页</a><a href="/es.html" class="btn ghost" lang="es">Inicio</a><a href="/fr.html" class="btn ghost" lang="fr">Accueil</a></div></main>
 </body>
 </html>`);

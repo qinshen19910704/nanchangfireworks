@@ -12,6 +12,8 @@ export const languages = [
 ];
 export const routes = {
   home:     ['index.html','zh.html','es.html','fr.html'],
+  fireworks: ['fireworks-factory.html','zh/fireworks-factory.html','es/fabrica-de-pirotecnia.html','fr/usine-feux-artifice.html'],
+  aircraft: ['show-drone-factory.html','zh/show-drone-factory.html','es/fabrica-drones-de-espectaculo.html','fr/usine-drones-spectacle.html'],
   export:   ['fireworks-export.html','zh/fireworks-export.html','es/exportacion-pirotecnia.html','fr/export-feux-artifice.html'],
   catalog:  ['fireworks-catalog.html','zh/fireworks-catalog.html','es/catalogo-pirotecnia.html','fr/catalogue-feux-artifice.html'],
   oem:      ['private-label-fireworks.html','zh/private-label-fireworks.html','es/pirotecnia-marca-propia.html','fr/feux-artifice-marque-propre.html'],
@@ -27,12 +29,14 @@ export function words(t) {
   return {
     nav: {
       home: t('Home','首页','Inicio','Accueil'),
-      export: t('Fireworks','烟花出口','Pirotecnia','Feux d’artifice'),
+      fireworks: t('Fireworks Factory','烟花工厂','Fábrica de pirotecnia','Usine de feux'),
+      aircraft: t('Show Drone Factory','表演无人机工厂','Fábrica de drones','Usine de drones'),
+      export: t('Factory export','工厂出口','Exportación','Exportation'),
       catalog: t('Product catalog','产品目录','Catálogo','Catalogue'),
       oem: t('Private label','OEM 贴牌','Marca propia','Marque propre'),
-      drones: t('Drone Shows','无人机表演','Drones','Drones'),
+      drones: t('Light Shows','联动演出','Espectáculos','Spectacles'),
       gallery: t('Gallery','实景图库','Galería','Galerie'),
-      about: t('About Us','关于我们','Empresa','Entreprise'),
+      about: t('About','关于我们','Empresa','Entreprise'),
       contact: t('Contact','联系团队','Contacto','Contact')
     },
     identity: t('Nanchang Fireworks','南昌烟花实业','Nanchang Fireworks','Nanchang Fireworks'),
@@ -42,7 +46,7 @@ export function words(t) {
     mainNav:t('Main navigation','主导航','Navegación principal','Navigation principale'),
     lang:t('Language','语言','Idioma','Langue'),
     menu:t('Menu','菜单','Menú','Menu'),
-    quote:t('Get a quote','获取报价','Pedir presupuesto','Demander un devis'),
+    quote:t('Contact us','联系工厂','Contacto','Nous contacter'),
     quoteShort:t('Get a quote','获取报价','Presupuesto','Devis'),
     catalog:t('View catalog','浏览产品目录','Ver catálogo','Voir le catalogue'),
     request:t('Request full catalog','索取完整目录','Pedir catálogo completo','Recevoir le catalogue complet'),
@@ -66,8 +70,8 @@ export function words(t) {
     getInTouch:t('Get in touch','联系我们','Contacto','Nous contacter'),
     services:t('Services','业务范围','Servicios','Services'),
     company:t('Company','公司信息','Empresa','Entreprise'),
-    cta:t('Tell us about your project.','聊聊你的项目','Cuéntanos tu proyecto.','Parlons de votre projet.'),
-    ctaText:t('Share your destination market or event location and the date you have in mind.','告诉我们出口目的地或演出场地，以及期望的交付或演出日期。','Indica el mercado de destino o el lugar del evento y la fecha prevista.','Précisez le marché de destination ou le lieu de l’événement et la date souhaitée.'),
+    cta:t('Talk to our factories','直接联系工厂','Habla con nuestras fábricas','Contactez nos usines'),
+    ctaText:t('Contact us about fireworks, show drones or a live performance.','烟花生产、表演无人机采购或演出项目，均可直接与我们的团队沟通。','Contáctanos para hablar de pirotecnia, drones o espectáculos.','Parlons de vos besoins en feux d’artifice, drones ou spectacles.'),
     dateNotice:t('These are typical planning windows. We confirm your schedule after reviewing the brief. Shipping time is separate.','以上为通常的准备周期。实际排期需根据需求确认，不含运输时间。','Los plazos son orientativos. Confirmamos el calendario al revisar tu solicitud. El transporte se calcula aparte.','Ces délais sont indicatifs et hors transport. Nous confirmons les dates après étude de votre demande.'),
     unit:t('weeks','周','semanas','semaines'),
     labels:t(['Email','Phone','Office','Business name'],['邮箱','电话','办公地址','公司名称'],['Correo','Teléfono','Oficina','Razón social'],['E-mail','Téléphone','Bureau','Raison sociale']),
@@ -76,8 +80,8 @@ export function words(t) {
     packageAlt:t('After Dark Pyro packaging design concept in navy and gold','After Dark Pyro 蓝金色包装设计概念图','Concepto de envase azul y dorado de After Dark Pyro','Maquette d’emballage bleu et or pour After Dark Pyro'),
     packageCaption:t('After Dark Pyro  /  Packaging concept','After Dark Pyro  /  包装设计示意','After Dark Pyro  /  Concepto de envase','After Dark Pyro  /  Maquette d’emballage'),
     galleryLabel:t('Field photography','现场实拍','Fotos de campo','Sur le terrain'),
-    notes:t('The homepage scenes and packaging mockup are concept artwork. Gallery photographs are from our team.','首页主题画面及包装样稿为创意示意图，实景图库均为团队现场照片。','Las escenas de portada y la maqueta de envase son ilustrativas. La galería contiene fotos de nuestro equipo.','Les visuels d’accueil et la maquette d’emballage sont des illustrations. Les photos de la galerie proviennent de notre équipe.'),
-    footerText:t('Founded in 1990 in China. Fireworks manufacturing, export and drone light shows.','南昌烟花实业成立于 1990 年，现主营烟花制造、出口与无人机灯光秀。','Empresa fundada en 1990, especializada en pirotecnia, exportación y espectáculos de drones.','Entreprise fondée en 1990, spécialisée dans la pyrotechnie, l’exportation et les spectacles de drones.'),
+    notes:t('The main product visuals, effects and packaging are illustrations. The gallery contains original photographs from our team.','主视觉、机型渲染、烟花效果及包装图为创意示意。实景图库收录团队的原始照片。','Los efectos, el dron y el envase de las imágenes de portada son ilustraciones. La galería reúne fotografías de nuestro equipo.','Les visuels des effets, du drone et de l’emballage sont illustratifs. La galerie présente les photos de nos équipes.'),
+    footerText:t('We manufacture fireworks in Liuyang and light show drones in Nanjing, China.','南昌烟花实业自 1990 年起扎根烟花制造，现有湖南浏阳烟花工厂和江苏南京表演无人机工厂。','Fabricamos pirotecnia en Liuyang y drones para espectáculos en Nankín, China.','Nous fabriquons des feux d’artifice à Liuyang et des drones de spectacle à Nankin, en Chine.'),
     photoCredit:t('Nanchang Fireworks photo archive','南昌烟花实业实拍资料','Archivo fotográfico de Nanchang Fireworks','Archives photo de Nanchang Fireworks'),
     timeframe:t('Typical lead time','参考周期','Plazo habitual','Délai indicatif')
   };
@@ -86,11 +90,19 @@ export function words(t) {
 export function meta(t) {
   return {
     home: [
-      t('Nanchang Fireworks | China Fireworks Manufacturer & Drone Shows','南昌烟花实业官网｜浏阳烟花生产出口与无人机灯光秀','Nanchang Fireworks | Pirotecnia y espectáculos de drones','Nanchang Fireworks | Feux d’artifice et spectacles de drones'),
-      t('Nanchang Fireworks Industries manufactures and exports fireworks from Liuyang, China. Explore After Dark Pyro, private label products and custom drone light shows.','南昌烟花实业有限公司（Nanchang Fireworks）成立于 1990 年，主营湖南浏阳烟花制造与出口、After Dark Pyro 品牌及 OEM 贴牌服务，并承接无人机编队灯光秀和烟花联动演出。','Nanchang Fireworks fabrica y exporta pirotecnia desde Liuyang, China. Descubre After Dark Pyro, la fabricación con marca propia y los espectáculos de drones.','Nanchang Fireworks fabrique et exporte des feux d’artifice depuis Liuyang en Chine. Découvrez After Dark Pyro, la marque propre et les spectacles de drones.')
+      t('Nanchang Fireworks | Fireworks & Show Drone Manufacturer','南昌烟花实业官网｜浏阳烟花工厂与南京表演无人机工厂','Nanchang Fireworks | Fabricante de pirotecnia y drones','Nanchang Fireworks | Fabricant de feux d’artifice et drones'),
+      t('Nanchang Fireworks Industries manufactures fireworks in Liuyang, China and ECO light show drones in Nanjing. Explore our two factories, products and combined shows.','南昌烟花实业有限公司（Nanchang Fireworks）成立于 1990 年，在湖南浏阳生产烟花，在江苏南京生产 ECO 系列表演无人机。直接联系工厂，了解烟花制造、OEM 贴牌、无人机整机采购及烟花无人机联动演出。','Nanchang Fireworks fabrica pirotecnia en Liuyang y drones ECO para espectáculos en Nankín, China. Conoce las dos fábricas, sus productos y los espectáculos.','Nanchang Fireworks fabrique des feux d’artifice à Liuyang et des drones de spectacle ECO à Nankin. Découvrez nos deux usines, nos produits et nos spectacles.')
+    ],
+    fireworks: [
+      t('Liuyang Fireworks Factory in China | Nanchang Fireworks','浏阳烟花工厂｜湖南烟花生产厂家 · 南昌烟花实业','Fábrica de pirotecnia en Liuyang, China | Nanchang Fireworks','Usine de feux d’artifice à Liuyang, Chine | Nanchang Fireworks'),
+      t('Nanchang Fireworks makes consumer and professional fireworks at our Liuyang factory in Hunan, China. Explore After Dark Pyro and private label options.','南昌烟花实业在湖南浏阳设有烟花工厂，生产消费类烟花和专业演出烟花。了解 19 个烟花品类、After Dark Pyro 品牌、贴牌生产和工厂出口业务。','Fabricamos fuegos artificiales de consumo y de uso profesional en Liuyang. Conoce la fábrica, nuestras 19 categorías, After Dark Pyro y la marca propia.','Notre usine de Liuyang produit des feux grand public et professionnels. Découvrez nos 19 catégories, la marque After Dark Pyro et la fabrication en marque propre.')
+    ],
+    aircraft: [
+      t('ECO Show Drone Factory & Manufacturer | Nanchang Fireworks','南京表演无人机工厂｜ECO 编队无人机厂家 · 南昌烟花实业','Fábrica de drones para espectáculos ECO | Nanchang Fireworks','Usine de drones de spectacle ECO | Nanchang Fireworks'),
+      t('Nanjing Modern Drone is our show drone factory in China. See the ECO performance drone, in-house assembly, testing and fleet applications. Contact the manufacturer.','南京摩登航空是南昌烟花实业旗下的表演无人机制造团队。了解南京工厂自主生产的 ECO 系列灯光秀无人机、装配与测试实拍、编队应用和整机采购。','Fabricamos drones de espectáculos ECO en Nankín. Conoce al equipo de Nanjing Modern Drone, el montaje, las pruebas y el uso en formaciones luminosas.','Nous fabriquons les drones de spectacle ECO à Nankin. Découvrez le modèle, notre atelier de montage, les essais et les applications en vol de formation.')
     ],
     export: [
-      t('Liuyang Fireworks Manufacturer & Exporter | Nanchang Fireworks','浏阳烟花制造与出口｜南昌烟花实业 After Dark Pyro','Fabricante y exportador de pirotecnia china | Nanchang Fireworks','Fabricant et exportateur de feux d’artifice | Nanchang Fireworks'),
+      t('Fireworks Export Orders & Lead Times | Nanchang Fireworks','烟花工厂出口与交期｜南昌烟花实业 After Dark Pyro','Exportación de pirotecnia y plazos | Nanchang Fireworks','Export de feux d’artifice et délais | Nanchang Fireworks'),
       t('Source consumer and professional fireworks from Liuyang. Compare export orders and OEM packaging, review typical lead times and request product documents.','面向海外烟花进口商、批发商和经销商，了解南昌烟花实业的浏阳烟花出口、整柜订购、贴牌包装、参考交期及产品文件。','Pirotecnia de consumo y profesional de Liuyang para importadores y distribuidores. Compara los pedidos por contenedor, la marca propia y los plazos.','Feux d’artifice de Liuyang pour importateurs et distributeurs. Comparez commandes par conteneur et marque propre, délais et documents disponibles.')
     ],
     catalog: [
@@ -114,8 +126,8 @@ export function meta(t) {
       t('Founded in 1990, Nanchang Fireworks Industries is based in Liuyang, Hunan. Meet After Dark Pyro, Xiangxing, Yinhe, Fengxin and Nanjing Modern Drone.','南昌烟花实业有限公司（Nanchang Fireworks Industries Co., Ltd）始创于 1990 年，位于湖南浏阳。了解 After Dark Pyro、湘星、银河、丰鑫与南京摩登航空的业务。','Conoce Nanchang Fireworks Industries, fundada en 1990 y con sede en Liuyang, Hunan, y sus equipos de exportación, pirotecnia y espectáculos de drones.','Fondée en 1990 et basée à Liuyang, Hunan, Nanchang Fireworks Industries réunit After Dark Pyro, Xiangxing, Yinhe, Fengxin et Nanjing Modern Drone.')
     ],
     contact: [
-      t('Contact Nanchang Fireworks | Catalogs & Show Quotes','联系南昌烟花实业｜烟花出口询价与无人机演出咨询','Contacto y presupuestos | Nanchang Fireworks','Contact et demande de devis | Nanchang Fireworks'),
-      t('Contact Nanchang Fireworks Industries in Liuyang, China for the After Dark Pyro catalog, a private label quote or a drone show proposal. Call +86 134 0791 0219.','联系湖南浏阳南昌烟花实业有限公司，索取 After Dark Pyro 烟花产品目录、咨询贴牌出口或预约无人机表演方案。电话 +86 134 0791 0219，邮箱 qinshen@nanchangfireworks.com。','Contacta con Nanchang Fireworks en Liuyang para pedir el catálogo After Dark Pyro o un presupuesto de marca propia o de drones. Tel. +86 134 0791 0219.','Contactez Nanchang Fireworks à Liuyang pour obtenir le catalogue After Dark Pyro ou un devis de marque propre ou de spectacle. Tél. +86 134 0791 0219.')
+      t('Contact Nanchang Fireworks | Factory Inquiries','联系南昌烟花实业｜烟花和表演无人机工厂询价','Contacto y presupuestos | Nanchang Fireworks','Contact et demande de devis | Nanchang Fireworks'),
+      t('Contact Nanchang Fireworks Industries in Liuyang, China about After Dark Pyro, ECO show drones, OEM orders or a drone show. Call +86 134 0791 0219.','联系湖南浏阳南昌烟花实业有限公司，索取 After Dark Pyro 烟花目录、洽谈表演无人机采购或咨询演出方案。电话 +86 134 0791 0219，邮箱 qinshen@nanchangfireworks.com。','Contacta con Nanchang Fireworks en Liuyang para pedir el catálogo After Dark Pyro o un presupuesto de marca propia o de drones. Tel. +86 134 0791 0219.','Contactez Nanchang Fireworks à Liuyang pour obtenir le catalogue After Dark Pyro ou un devis de marque propre ou de spectacle. Tél. +86 134 0791 0219.')
     ]
   };
 }

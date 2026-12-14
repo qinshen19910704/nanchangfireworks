@@ -3,7 +3,7 @@ import {escape as h} from './components.mjs';
 export function exportPage(ctx,ui) {
   const {w,t,plans}=ctx;
   const {pageHero,link,button,kicker,comparison,faq,steps,booking,heading}=ui;
-  const title=t('Fireworks manufacturing & export','浏阳烟花制造与出口','Fabricación y exportación de pirotecnia','Fabrication et export de feux d’artifice');
+  const title=t('Factory export orders','烟花工厂出口','Pedidos de exportación','Commandes à l’export');
   ctx.serviceTitle=title;
   const description=t(
     'Nanchang Fireworks supplies importers and distributors in the Americas, Europe and Asia. Our Liuyang range covers 19 categories of consumer and professional fireworks.',

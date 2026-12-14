@@ -18,6 +18,10 @@ const titles=new Set(), descriptions=new Set();
 let links=0;
 const expected=new Map();
 const site = new URL(base);
+const imageCredits=new Set([
+  'https://commons.wikimedia.org/wiki/File:Liuyang-Firework_production-China_-_panoramio.jpg',
+  'https://creativecommons.org/licenses/by/3.0/'
+]);
 for (const [page,files] of Object.entries(routes)) {
   for (const [i,file] of files.entries()) {
     const html=read(file), url=canonical(page,i), lang=languages[i].html;
@@ -26,6 +30,9 @@ for (const [page,files] of Object.entries(routes)) {
     has('<html lang="'+lang+'"');
     has('rel="canonical" href="'+url+'"');
     has('property="og:url" content="'+url+'"');
+    const social=html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert(social?.startsWith(base)&&existsSync(path.join(root,social.slice(base.length))),file+' preview unavailable');
+    has('name="twitter:image" content="'+social+'"');
     has('href="mailto:'+email+'"');
     has('href="tel:'+telephone+'"');
     assert.equal(html.match(/<h1\b/g)?.length,1,'Expected one h1 in '+file);
@@ -44,6 +51,15 @@ for (const [page,files] of Object.entries(routes)) {
     const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'];
     const item=graph.find(e=>e['@id']===url+'#page' && e.url===url && e.inLanguage===lang);
     assert(item,file);
+    if (['home','aircraft','fireworks','about','contact'].includes(page)) {
+      const org=graph.find(e=>e['@type']==='Organization');
+      assert(org?.name==='Nanchang Fireworks'&&org?.alternateName.includes('南昌烟花实业'),file+' company name');
+      assert.deepEqual(org.location.map(plant=>plant.address.addressLocality),['Liuyang','Nanjing'],file+' factory cities');
+      assert.deepEqual(org.location.map(plant=>plant.url),['fireworks','aircraft'].map(k=>canonical(k,i)),file+' factory URLs');
+      if (page==='aircraft'||page==='fireworks') assert(org.location.some(plant=>plant.url===url&&plant['@id']===item.mentions['@id']));
+    }
+    if (page==='aircraft') has('topic=hardware');
+    if (['home','drones'].includes(page)) has('assets/factory/sky.js?v=');
     if (page==='gallery') {
       assert(item.image.length>0);
       assert.deepEqual(imageMap.get(url),item.image.map(v=>v.contentUrl),file+' image map');
@@ -61,9 +77,13 @@ for (const [page,files] of Object.entries(routes)) {
     const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
     assert.equal(new Set(ids).size,ids.length,'Duplicate ids '+file);
     const reached=new Set();
-    for (const m of html.matchAll(/\s(?:href|src|srcset|action)="([^"]+)"/g)) {
-      if(/^(mailto|tel):/.test(m[1]))continue;
-      const u=new URL(m[1],url);
+    if(page==='fireworks') for(const credit of imageCredits) has('href="'+credit+'"');
+    for (const m of html.matchAll(/\s(href|src|srcset|action|data-module)="([^"]+)"/g)) {
+     const candidates=m[1]==='srcset'?m[2].split(',').map(x=>x.trim().split(/\s+/)[0]):[m[2]];
+     for(const target of candidates) {
+      if(/^(mailto|tel):/.test(target))continue;
+      if (page==='fireworks' && m[1]==='href' && imageCredits.has(target)) continue;
+      const u=new URL(target.replaceAll('&amp;','&'),url);
       assert.equal(u.origin,site.origin,'Unexpected remote resource or destination in '+file);
       const dest=u.pathname.slice(1)||'index.html';
       const local=path.resolve(root,dest);
@@ -71,6 +91,7 @@ for (const [page,files] of Object.entries(routes)) {
       if (u.hash) assert(read(dest).includes('id="'+u.hash.slice(1)+'"'),file+' missing target '+dest+u.hash);
       links++;
       if (dest.endsWith('.html') && !m[0].includes('https://'))reached.add(dest);
+     }
     }
     expected.set(file,reached);
     for(const im of html.matchAll(/<img\b[^>]*>/g)) {
@@ -86,4 +107,8 @@ for(const page of found) {
 }
 assert.equal(found.size,count,'Orphan pages');
 assert(read('404.html').includes('noindex'));
+for(const m of read('assets/style.css').matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+  const local=path.resolve(root,'assets',m[1]);
+  assert(local.startsWith(root)&&existsSync(local),'Stylesheet references a missing resource '+m[1]);
+}
 console.log(`Passed: ${found.size} reachable pages, ${titles.size} titles, ${descriptions.size} descriptions, ${links} URL references. All language alternates, canonicals, JSON-LD, contacts, legacy anchors and sitemap entries checked.`);

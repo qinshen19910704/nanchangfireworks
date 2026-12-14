@@ -25,7 +25,7 @@ export function catalogPage(ctx,ui) {
  const title=t('Fireworks catalog','烟花产品目录','Catálogo de pirotecnia','Catalogue de feux d’artifice');
  const description=t(
     'Explore a selection from our 19 product categories. Choose the ranges that interest you and request the After Dark Pyro catalog for your market.',
-    '从 19 个品类中精选以下系列。勾选感兴趣的产品，向南昌烟花实业索取适合目的地市场的 After Dark Pyro 产品目录。',
+    '浏阳工厂的 19 个品类中，以下为代表系列。勾选感兴趣的产品，向南昌烟花实业索取适合目的地市场的 After Dark Pyro 产品目录。',
     'Explora una selección de nuestras 19 categorías. Marca las gamas que te interesan y pide el catálogo After Dark Pyro para tu mercado.',
     'Découvrez une sélection parmi nos 19 catégories. Choisissez les gammes qui vous intéressent et demandez le catalogue After Dark Pyro adapté à votre marché.'
  );
@@ -44,11 +44,11 @@ export function catalogPage(ctx,ui) {
     <form class="order-selection shell" method="get" action="${url('contact')}">
      <input type="hidden" name="topic" value="catalog">
      <fieldset><legend class="sr">${label}</legend>
-      <div class="range-grid">${collection.map(([id,name,text],n)=>`<label class="range range-${id}">
+      <div class="range-grid">${collection.map(([id,name,text],n)=>`<label id="${id}" class="range range-${id}">
         <input name="range[]" type="checkbox" value="${id}" aria-label="${h(name)}">
         <span class="tick">${icon('check')}</span>
         <span class="range-graphic" aria-hidden="true"><span>0${n+1}</span>
-         <img src="${root}assets/img/series-${id}.svg" width="280" height="165" alt="">
+         <span class="tile-effects fx-${n}"></span>
         </span>
         <span class="range-body"><strong>${h(name)}</strong><span>${h(text)}</span></span></label>`).join('')}</div>
      </fieldset>

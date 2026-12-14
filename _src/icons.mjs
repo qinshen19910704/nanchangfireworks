@@ -1,4 +1,11 @@
 const shapes = {
+ pause:'<path stroke="none" fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/>',
+ expand:'<path d="M8 4H4v4m16 0V4h-4M4 16v4h4m8 0h4v-4"/>',
+ shift:'<path d="m8 8-4 4 4 4m8-8 4 4-4 4"/>',
+ restart:'<path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/>',
+ cross:'<path d="M5 12h14M12 5v14"/>',
+ north:'<path d="M12 21V3m-7 7 7-7 7 7"/>',
+ factory:'<path d="M3 20V5h4v8l7-5v5l7-5v12zM7 16v1m5-1v1m5-1v1"/>',
  arrow:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
  northeast:'<path d="M5 19 19 5M6 5h13v13"/>',
  chevron:'<path d="m6 9 6 6 6-6"/>',
