@@ -169,7 +169,7 @@ export function fire(output){
     const n=choice++;
     touches.push([x,y,at-.047,n,[0,3,1,4,2][n%5]]);
   }
-  function draw(t,plan,simple,cue,lettering){
+  function draw(t,plan,simple,cue,lettering,photo=0){
     const {w,h,cx,cy,scale,water,portrait,solo}=plan;
     const base=scale*1000,depth=h-water;
     const vertical=portrait&&solo;
@@ -208,7 +208,17 @@ export function fire(output){
         x+=(X-x)*lettering;y+=(Y-y)*lettering;
         reach+=(min(base*1.49,h*(edge?1.4:.97))*radius-reach)*lettering;
       }
-      const power=intensity*dim;
+      if(photo){
+        // Keep the scheduled display on the sides. Visitor-triggered fireworks
+        // still bloom at their exact touch point, in front of the lights.
+        const horizontal=w>1.13*h;
+        const side=px<.69?-1:1;
+        const X=cx+side*w*(horizontal?.26+Math.abs(px-.69)*.39:.31+Math.abs(px-.69)*.46);
+        const Y=horizontal?h*(.21+py*.54):h*(py<.447?.117+(py-.19)*.17:.67+(py-.47)*.23);
+        x+=(X-x)*photo;y+=(Y-y)*photo;
+        reach+=(Math.min(w*.96,h*1.24)*radius-reach)*photo;
+      }
+      const power=intensity*dim*(1-photo*.12);
       if(y>water-.072*h)y=water-.072*h;
       if(age<0){
         const v=saturate((age+.7)/.70);

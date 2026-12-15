@@ -11,14 +11,18 @@ const read=name=>readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n
 const heritage=readFileSync(path.join(root,'images/logo.png'));
 assert.equal(createHash('sha256').update(heritage).digest('hex'),'74ffe44b9d4c5892c420085fc5968da6cb4775eea9a3a59a02eaff3083504ba3');
 assert(read('404.html').includes('src="/images/logo.png"'));
+// The compact inference reader supports this model's exact graph and weights.
+const portraitModel=readFileSync(path.join(root,'assets/opening/selfie.tflite'));
+assert.equal(createHash('sha256').update(portraitModel).digest('hex'),'9ee168ec7c8f2a16c56fe8e1cfbc514974cbbb7e434051b455635f1bd1462f5c');
+assert(read('assets/opening/mediapipe-license.txt').includes('Apache License'));
 const renderers={
   experience:['room','stage','air','bloom','sculpt','software','worker','offload','capture','codes'],
-  opening:['show','letters','remote','thread','night','bounds','flock','fire','glow','sound','card']
+  opening:['show','letters','remote','thread','night','bounds','flock','fire','glow','sound','card','cloud','studio','print','matte']
 };
 for(const [directory,modules] of Object.entries(renderers))for(const module of modules){
  const code=read('assets/'+directory+'/'+module+'.js');
  for(const [,dependency] of code.matchAll(/(?:import\(|from |new URL\()'(\.{1,2}\/[^']+)'/g)) {
-   assert(existsSync(path.resolve(root,'assets',directory,dependency)),'Missing renderer dependency '+dependency);
+   assert(existsSync(path.resolve(root,'assets',directory,dependency.split('?')[0])),'Missing renderer dependency '+dependency);
  }
 }
 const map=read('sitemap.xml');
@@ -102,7 +106,7 @@ for (const [page,files] of Object.entries(routes)) {
       for (const suffix of ['.webp','-sm.webp']) assert(existsSync(path.join(root,'assets/img',m[1]+suffix)),file+' missing scene');
     }
     if(page==='home'){
-      has('id="opening"');has('id="factories"');has('id="sky-composer"');
+      has('id="opening"');has('id="factories"');has('id="sky-composer"');has('id="sky-photo"');has('aria-controls="sky-photo"');
       has('assets/opening/show.js?v=');has('assets/opening/tall.avif');
       has('assets/brands/sky-'+languages[i].id+'.jpg');
       assert.equal(html.match(/\bdata-flight="/g)?.length,3,'Missing opening scene');

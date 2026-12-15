@@ -1,6 +1,6 @@
 // Render a separate, fixed-resolution composition so a phone can save a
 // crisp poster. The rasterised text, picture and download stay in this tab.
-import {night} from './night.js';
+import {night} from './night.js?v=photo1';
 export async function card(letters){
   const width=1200,height=1600;
   const poster=document.createElement('canvas'),layer=document.createElement('canvas');
@@ -14,7 +14,7 @@ export async function card(letters){
   const plan=renderer.resize(width,height,1,true);
   renderer.letter(letters);
   // Freeze a readable pose between two coordinated bursts.
-  renderer.paint({t:.065,scene:3,angle:.029,pitch:-.045});
+  renderer.paint({t:.065,scene:letters.kind==='photo'?4:3,angle:.029,pitch:-.045});
   const tint=c.createLinearGradient(0,0,0,height);
   tint.addColorStop(0,'#020414');tint.addColorStop(.52,'#09132f');tint.addColorStop(1,'#01030e');
   c.fillStyle=tint;c.fillRect(0,0,width,height);

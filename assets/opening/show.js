@@ -1,4 +1,4 @@
-import {remote} from './remote.js';
+import {remote} from './remote.js?v=photo1';
 import {audio} from './sound.js';
 import {lettering} from './letters.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -12,7 +12,13 @@ function start(stage){
   const play=one('[data-tool=play]'),sound=one('[data-tool=sound]'),focus=one('[data-tool=focus]');
   const hint=one('.sky-hint'),compose=one('.sky-write'),panel=one('#sky-composer');
   const input=one('#sky-letters'),launch=one('.light-up');
-  let inscription=null;
+  const photograph=one('.sky-photo'),album=one('#sky-photo');
+  let inscription=null,editor=null,forget=false;
+  function releasePhoto(){
+    editor?.clear();
+    if(inscription?.kind==='photo')inscription=null;
+    forget=true;
+  }
   const dialogs=Array.from(document.querySelectorAll('dialog'));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const audioBus=audio();
@@ -31,7 +37,8 @@ function start(stage){
     button(play,!paused);button(sound,!muted);button(focus,immersive);
     scenes.forEach((b,n)=>b.setAttribute('aria-pressed',String(destination===n)));
     stage.classList.toggle('is-playing',!paused);
-    stage.classList.toggle('writing',destination===3);
+    stage.classList.toggle('writing',destination>=3);
+    stage.classList.toggle('photographing',destination===4);
   }
   function adjust(){
     const w=stage.clientWidth,h=stage.clientHeight;
@@ -53,6 +60,7 @@ function start(stage){
     nextFrame();
   }
   function select(n,automatic=false){
+    if(destination===4&&n!==4)releasePhoto();
     if(!automatic)resetAngle();
     progress=0;
     if(transition>.5)scene=destination;
@@ -68,6 +76,7 @@ function start(stage){
   }
   function paint(){
     if(!plan)return;
+    if(forget&&scene!==4&&destination!==4){engine.letter(null);forget=false}
     const frame=engine.paint({t:elapsed,scene,next:destination,phase:transition,angle,pitch:tilt,clock,
       cue:muted||paused?null:audioBus.boom,simple});
     shots=frame.active;
@@ -89,7 +98,7 @@ function start(stage){
       if(scene!==destination){
         transition+=step/travel;
         if(transition>=1){transition=0;scene=destination}
-      }else if(!manual&&destination!==3){
+      }else if(!manual&&destination<3){
         progress+=step;
         if(progress>=hold)select((scene+1)%scenes.length,true);
       }
@@ -123,7 +132,8 @@ function start(stage){
     if(value===immersive)return;
     if(value)scrollPosition=window.scrollY;
     immersive=value;
-    if(!value&&destination===3){
+    if(!value&&destination>=3){
+      if(destination===4)releasePhoto();
       scene=destination=transition=progress=0;
     }
     document.documentElement.classList.toggle('sky-focus',value);
@@ -184,7 +194,7 @@ function start(stage){
     sound.hidden=!audioBus.available;
     sound.addEventListener('click',()=>{
       muted=!audioBus.enable(muted);
-      if(!muted)audioBus.chime(destination);
+      if(!muted)audioBus.chime(destination%3);
       buttons();
     });
     scenes.forEach((el,n)=>el.addEventListener('click',()=>select(n)));
@@ -196,7 +206,7 @@ function start(stage){
       save.disabled=true;
       label.textContent=save.dataset.working;
       try{
-        const {card}=await import('./card.js');
+        const {card}=await import('./card.js?v=photo1');
         const file=await card(inscription);
         const link=document.createElement('a');
         link.href=URL.createObjectURL(file);
@@ -207,7 +217,34 @@ function start(stage){
       }catch{label.textContent=save.dataset.failed}
       finally{save.disabled=false}
     });
-    compose.hidden=typeof panel.showModal!=='function';
+    photograph.hidden=compose.hidden=typeof panel.showModal!=='function';
+    function present(data,n){
+      inscription=data;
+      engine.letter(data);
+      if(!immersive)expand(true);
+      select(n);
+      if(!paused){ignite(.14,.28);ignite(.86,.28)}
+      target.focus({preventScroll:true});
+    }
+    const pick=one('.photo-pick'),upload=one('#portrait-file');
+    const earlyPick=()=>upload.click();
+    pick.addEventListener('click',earlyPick);
+    one('.photo-close').addEventListener('click',()=>album.close());
+    album.addEventListener('click',e=>{if(e.target===album)album.close()});
+    photograph.addEventListener('click',async()=>{
+      album.showModal();
+      album.scrollTop=0;
+      try{
+        if(!editor){
+          const {studio}=await import('./studio.js');
+          if(!editor){
+            editor=studio(album,data=>{forget=false;present(data,4)});
+            pick.removeEventListener('click',earlyPick);
+          }
+        }
+        if(album.open)editor.open();
+      }catch{one('.photo-notice').textContent=album.dataset.unavailable}
+    });
     compose.addEventListener('click',()=>{
       panel.showModal();input.focus({preventScroll:true});input.select();
       launch.disabled=!input.value.trim();
@@ -219,13 +256,8 @@ function start(stage){
       e.preventDefault();
       const data=lettering(input.value);
       if(!data){input.focus();input.select();return}
-      inscription=data;
-      engine.letter(data);
       panel.close();
-      if(!immersive)expand(true);
-      select(3);
-      if(!paused){ignite(.14,.28);ignite(.86,.28)}
-      target.focus({preventScroll:true});
+      present(data,3);
     });
     target.addEventListener('click',e=>{
       if(!e.detail){celebrate();return}
@@ -257,7 +289,7 @@ function start(stage){
       remember();nextFrame();
     });
     document.addEventListener('keydown',e=>{
-      if(immersive&&!panel.open&&e.key==='Escape'){e.preventDefault();expand(false)}
+      if(immersive&&!dialogs.some(d=>d.open)&&e.key==='Escape'){e.preventDefault();expand(false)}
     });
     reduced.addEventListener?.('change',()=>pause(reduced.matches));
     window.addEventListener('resize',onResize,{passive:true});
@@ -303,7 +335,7 @@ function start(stage){
       if(threaded){
         engine=remote(canvas,river,reveal,()=>enter('direct'));
       }else{
-        const {night}=await import('./night.js');
+        const {night}=await import('./night.js?v=photo1');
         engine=night(canvas,river,mode==='cpu');
       }
       simple=!engine.fast;

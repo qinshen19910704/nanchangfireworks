@@ -2,7 +2,7 @@
 // pose next and keep any pending input instead of queueing stale frames.
 import {layout} from './bounds.js';
 export function remote(canvas,river,onFirst,onError){
-  const worker=new Worker(new URL('./thread.js',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./thread.js?v=photo1',import.meta.url),{type:'module'});
   let dead=false,first=true,fast=true,events=[],busy=false,settings=null,queued=null,cue=null,until=0;
   function stop(){
     dead=true;worker.terminate();

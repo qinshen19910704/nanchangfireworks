@@ -1,4 +1,5 @@
 import {icon} from './icons.mjs';
+import {photoDialog} from './portrait.mjs';
 function composer(t){
  const close=t('Close','关闭','Cerrar','Fermer');
  return `<dialog id="sky-composer" aria-labelledby="letter-heading">
@@ -30,6 +31,9 @@ export function opening(ctx,ui){
  const move=t('Drag to rotate','拖动旋转','Arrastra para girar','Glissez pour pivoter');
  const tap=t('Tap for fireworks','点击夜空放烟花','Toca el cielo','Touchez le ciel');
  const compose=t('Your name in lights','点亮我的名字','Tu nombre en luces','Votre nom en lumière');
+ const portrait=t('Your photo in lights','点亮我的照片','Tu foto en luces','Votre photo en lumière');
+ const shortName=t('My name','点亮我的名字','Mi nombre','Mon nom');
+ const shortPhoto=t('My photo','点亮我的照片','Mi foto','Ma photo');
  const back=t('Back to website','返回官网','Volver al sitio','Retour au site');
  const accessible=t('Press Enter for fireworks. Use the arrow keys to turn the formation.','按回车放烟花，用方向键旋转编队。','Pulsa Intro para ver fuegos. Usa las flechas para girar.','Entrée pour les feux, flèches pour faire tourner la formation.');
  const description=t('Interactive illustration of fireworks and formations of light show drones above a river.','江畔夜空中的烟花与无人机编队互动动画。','Simulación interactiva de fuegos y drones sobre el río.','Simulation interactive de feux d’artifice et de drones au-dessus du fleuve.');
@@ -79,12 +83,14 @@ export function opening(ctx,ui){
     <div class="sky-tools" hidden>
        <div class="sky-invite">
          <button class="sky-hint" type="button" title="${strike} · ${move}">${symbol('spark')}<span>${strike}</span><b>${tap}</b><small>${move}</small></button>
-         <button class="sky-write" type="button" aria-haspopup="dialog" aria-controls="sky-composer">${symbol('sparkle')}${compose}</button>
+         <button class="sky-write" type="button" aria-haspopup="dialog" aria-controls="sky-composer" title="${compose}">${symbol('sparkle')}<span>${compose}</span><b>${shortName}</b></button>
+         <button class="sky-photo" type="button" aria-haspopup="dialog" aria-controls="sky-photo" title="${portrait}">${icon('image')}<span>${portrait}</span><b>${shortPhoto}</b></button>
        </div>
        ${control('sound',t(['Sound on','Sound off'],['开启音效','关闭音效'],['Activar sonido','Silenciar'],['Activer le son','Couper le son']),'mute','speaker')}
        ${control('focus',t(['Immersive view','Exit immersive view'],['沉浸观赏','退出沉浸模式'],['Vista inmersiva','Cerrar vista inmersiva'],['Vue immersive','Quitter la vue immersive']),'expand','shrink')}
     </div>
    </div>
    ${composer(t)}
+   ${photoDialog(t)}
  </section>`;
 }

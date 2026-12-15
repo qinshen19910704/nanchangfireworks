@@ -97,7 +97,7 @@ export function head(ctx) {
   <link rel="apple-touch-icon" href="${root}images/logo.png">
   ${page==='fireworks'?`<link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" href="${root}assets/experience/bloom-small.avif" fetchpriority="high">`:''}
   <link rel="preload" href="${root}assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
-  ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js">`).join('\n  '):''}
+  ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js${name==='remote'?'?v=photo1':''}">`).join('\n  '):''}
   <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
   ${immersive(page)?`<link rel="stylesheet" href="${root}assets/experience/room.css?v=${roomCss}">`:''}
   ${page==='home'?`<link rel="stylesheet" href="${root}assets/opening/opening.css?v=${openingCss}">

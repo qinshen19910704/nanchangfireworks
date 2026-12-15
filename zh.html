@@ -36,12 +36,12 @@
 
   <link rel="preload" href="assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="assets/opening/bounds.js">
-  <link rel="modulepreload" href="assets/opening/remote.js">
+  <link rel="modulepreload" href="assets/opening/remote.js?v=photo1">
   <link rel="modulepreload" href="assets/opening/sound.js">
   <link rel="stylesheet" href="assets/style.css?v=19a31a7c3">
   <link rel="stylesheet" href="assets/experience/room.css?v=59874d77f">
-  <link rel="stylesheet" href="assets/opening/opening.css?v=d0ffe68d2">
-  <script type="module" src="assets/opening/show.js?v=8a333409d"></script>
+  <link rel="stylesheet" href="assets/opening/opening.css?v=f466d39c8">
+  <script type="module" src="assets/opening/show.js?v=30035fe69"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.nanchangfireworks.com/#organization","name":"Nanchang Fireworks","legalName":"Nanchang Fireworks Industries Co., Ltd","location":[{"@type":"Place","@id":"https://www.nanchangfireworks.com/fireworks-factory.html#factory","name":"Nanchang Fireworks · 烟花工厂","url":"https://www.nanchangfireworks.com/zh/fireworks-factory.html","address":{"@type":"PostalAddress","addressLocality":"Liuyang","addressRegion":"Hunan","addressCountry":"CN"}},{"@type":"Place","@id":"https://www.nanchangfireworks.com/show-drone-factory.html#factory","name":"Nanjing Modern Drone Manufacture","url":"https://www.nanchangfireworks.com/zh/show-drone-factory.html","address":{"@type":"PostalAddress","addressLocality":"Nanjing","addressRegion":"Jiangsu","addressCountry":"CN"}}],"alternateName":["Nanchang Fireworks Industries","南昌烟花实业","南昌烟花实业有限公司"],"url":"https://www.nanchangfireworks.com/","logo":{"@type":"ImageObject","url":"https://www.nanchangfireworks.com/images/logo.png","width":630,"height":770},"image":"https://www.nanchangfireworks.com/assets/brands/factories.jpg","foundingDate":"1990","email":"qinshen@nanchangfireworks.com","telephone":"+8613407910219","address":{"@type":"PostalAddress","streetAddress":"No. 1 Jiangjun Road","addressLocality":"Liuyang","addressRegion":"Hunan","postalCode":"410300","addressCountry":"CN"},"brand":[{"@type":"Brand","name":"After Dark Pyro","url":"https://www.nanchangfireworks.com/zh/fireworks-factory.html","logo":"https://www.nanchangfireworks.com/images/logo.png"},{"@type":"Brand","name":"Nanjing Modern Drone","alternateName":"Nanjing Modern Drone Manufacture","url":"https://www.nanchangfireworks.com/zh/show-drone-factory.html","logo":"https://www.nanchangfireworks.com/assets/brands/nmd.svg"}],"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+8613407910219","email":"qinshen@nanchangfireworks.com","url":"https://www.nanchangfireworks.com/zh/contact.html"}},{"@type":"WebSite","@id":"https://www.nanchangfireworks.com/#website","url":"https://www.nanchangfireworks.com/","name":"Nanchang Fireworks","alternateName":["南昌烟花实业","Nanchang Fireworks Industries"],"publisher":{"@id":"https://www.nanchangfireworks.com/#organization"},"inLanguage":["en","zh-Hans","es","fr"]},{"@type":"WebPage","@id":"https://www.nanchangfireworks.com/zh.html#page","url":"https://www.nanchangfireworks.com/zh.html","name":"南昌烟花实业官网｜浏阳烟花工厂与南京表演无人机工厂","description":"南昌烟花实业有限公司（Nanchang Fireworks）成立于 1990 年，在湖南浏阳生产烟花，在江苏南京生产 ECO 系列表演无人机。直接联系工厂，了解烟花制造、OEM 贴牌、无人机整机采购及烟花无人机联动演出。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://www.nanchangfireworks.com/#website"},"publisher":{"@id":"https://www.nanchangfireworks.com/#organization"},"about":{"@id":"https://www.nanchangfireworks.com/#organization"}}]}</script>
   <script src="assets/site.js?v=391a38ff1" defer></script>
   <script src="assets/experience/room.js?v=134c0b9b7" type="module"></script>
@@ -110,7 +110,8 @@
     <div class="sky-tools" hidden>
        <div class="sky-invite">
          <button class="sky-hint" type="button" title="点击夜空放烟花 · 拖动旋转"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 2v3m7 4h-3M2 9h3m4 4v3M4 4l2 2m8-2-2 2m-6 6-2 2m6-4 11 4.4-4 1.7 3.5 3.5-1.9 1.9-3.5-3.5-1.5 3.5L10 10Z"/></svg><span>点击夜空放烟花</span><b>点击夜空放烟花</b><small>拖动旋转</small></button>
-         <button class="sky-write" type="button" aria-haspopup="dialog" aria-controls="sky-composer"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>点亮我的名字</button>
+         <button class="sky-write" type="button" aria-haspopup="dialog" aria-controls="sky-composer" title="点亮我的名字"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>点亮我的名字</span><b>点亮我的名字</b></button>
+         <button class="sky-photo" type="button" aria-haspopup="dialog" aria-controls="sky-photo" title="点亮我的照片"><svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.2"/><circle cx="8" cy="9.4" r="1.65"/><path d="m4 20 8-8 3 3 3-3 4 4"/></svg><span>点亮我的照片</span><b>点亮我的照片</b></button>
        </div>
        <button type="button" class="sky-tool" data-tool="sound" data-on="关闭音效" data-off="开启音效" aria-label="开启音效" title="开启音效"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 5 5m0-5-5 5"/></svg><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
        <button type="button" class="sky-tool" data-tool="focus" data-on="退出沉浸模式" data-off="沉浸观赏" aria-label="沉浸观赏" title="沉浸观赏"><svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H4v4m16 0V4h-4M4 16v4h4m8 0h4v-4"/></svg><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h5V3m8 0v5h5m0 8h-5v5M8 21v-5H3"/></svg></button>
@@ -126,6 +127,48 @@
      <p id="letter-limit">最多 12 个字符，文字仅在本机生成。</p>
      <button type="submit" class="light-up">点亮夜空<svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
    </form>
+ </dialog>
+   <dialog id="sky-photo" aria-labelledby="portrait-heading" data-busy="正在生成灯阵…" data-invalid="无法打开这张图片，请尝试 JPG、PNG 或 WebP。" data-none="未能分离人物，已保留完整图片。" data-empty="请将图片移入画面，或换一张照片。" data-loading="正在加载预览…" data-unavailable="预览暂不可用，请关闭后重试。">
+   <div class="photo-inner">
+    <div class="photo-head">
+      <h2 id="portrait-heading">点亮我的照片</h2>
+      <button class="photo-close" type="button" title="关闭" aria-label="关闭"><svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </div>
+    <div class="photo-grid">
+      <div class="photo-preview">
+        <div class="photo-stage" id="portrait-preview">
+         <canvas class="photo-glow" width="760" height="760" tabindex="0" role="img" aria-label="无人机编队预览. 方向键移动图片。"></canvas>
+         <canvas class="photo-original" width="760" height="760" aria-hidden="true" hidden></canvas>
+         <span class="photo-sample">AI 示例</span>
+         <button type="button" class="photo-compare" aria-controls="portrait-preview" data-original="看原图" data-glow="看灯阵" hidden><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-6.7 10-6.7S22 12 22 12s-3.5 6.7-10 6.7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><span>看原图</span></button>
+         <span class="photo-busy" aria-hidden="true"></span>
+        </div>
+        <div class="photo-info">
+          <span><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg>拖动调整位置</span>
+          <span class="photo-count" data-lights="灯点"></span>
+        </div>
+      </div>
+      <div class="photo-controls">
+        <input type="file" id="portrait-file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.gif,.bmp" hidden aria-label="选择照片">
+        <div class="photo-import">
+          <button type="button" class="photo-pick" autofocus><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m5 20 7-7 3 3 3-3 4 4"/></svg><span>选择照片</span></button>
+          <button type="button" class="photo-clear" hidden>换回示例</button>
+        </div>
+        <p class="photo-privacy"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>照片仅在本机处理，不会上传。</p>
+        <div class="photo-mode" role="group" aria-label="图片模式"><button type="button" data-mode="0" aria-pressed="true">人像抠图</button><button type="button" data-mode="1" aria-pressed="false">完整图片</button></div>
+        <div class="photo-framing">
+          <button class="photo-less" type="button" title="缩小" aria-label="缩小"><svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input type="range" id="portrait-zoom" min="55" max="360" value="100" aria-label="缩放">
+          <button class="photo-more" type="button" title="放大" aria-label="放大"><svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+          <button class="photo-turn" type="button" title="旋转 90 度" aria-label="旋转 90 度"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19 9a8 8 0 1 0 .6 5M19 3v6h-6"/></svg></button>
+          <button class="photo-reset" type="button">复位</button>
+        </div>
+        <div class="photo-palette" role="group" aria-label="灯光色彩"><button type="button" data-palette="0" aria-pressed="true"><i aria-hidden="true"></i>原色</button><button type="button" data-palette="1" aria-pressed="false"><i aria-hidden="true"></i>金辉</button><button type="button" data-palette="2" aria-pressed="false"><i aria-hidden="true"></i>极光</button></div>
+        <p class="photo-notice" role="status" aria-live="polite">正在加载预览…</p>
+        <button type="button" class="photo-go" disabled>点亮夜空<svg class="icon " xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+      </div>
+    </div>
+   </div>
  </dialog>
  </section>
  <div class="stage" id="factories">
