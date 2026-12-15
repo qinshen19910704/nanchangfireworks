@@ -47,6 +47,10 @@ html:lang(zh) :is(.scene-copy,.sea-footer) p{line-height:1.82}
 .down-cue:hover .icon{transform:translateY(3px)}
 .takes,.reel-end{gap:clamp(18px,2vw,39px)}
 .take-film{gap:8px}
+/* Reserve the controls' final size before deferred scripts make them usable. */
+@media(scripting:enabled){
+ html:not(.interactive) .scene-end .takes.js-only{display:flex!important;visibility:hidden}
+}
 .take-film button{width:clamp(74px,6.1vw,118px);height:clamp(46px,3.75vw,74px);position:relative;isolation:isolate}
 .take-film button:before{content:"";position:absolute;inset:0;border:1px solid #ffffff59;transition:inset .15s,border-color .15s}
 .take-film button[aria-pressed=true]:before{inset:-3px;border-color:var(--accent)}
