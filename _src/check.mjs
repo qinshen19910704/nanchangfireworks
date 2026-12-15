@@ -11,10 +11,14 @@ const read=name=>readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n
 const heritage=readFileSync(path.join(root,'images/logo.png'));
 assert.equal(createHash('sha256').update(heritage).digest('hex'),'74ffe44b9d4c5892c420085fc5968da6cb4775eea9a3a59a02eaff3083504ba3');
 assert(read('404.html').includes('src="/images/logo.png"'));
-for(const module of ['room','stage','air','bloom','sculpt','software','worker','offload','capture','codes']){
- const code=read('assets/experience/'+module+'.js');
+const renderers={
+  experience:['room','stage','air','bloom','sculpt','software','worker','offload','capture','codes'],
+  opening:['show','letters','remote','thread','night','bounds','flock','fire','glow','sound','card']
+};
+for(const [directory,modules] of Object.entries(renderers))for(const module of modules){
+ const code=read('assets/'+directory+'/'+module+'.js');
  for(const [,dependency] of code.matchAll(/(?:import\(|from |new URL\()'(\.{1,2}\/[^']+)'/g)) {
-   assert(existsSync(path.resolve(root,'assets/experience',dependency)),'Missing renderer dependency '+dependency);
+   assert(existsSync(path.resolve(root,'assets',directory,dependency)),'Missing renderer dependency '+dependency);
  }
 }
 const map=read('sitemap.xml');
@@ -98,6 +102,10 @@ for (const [page,files] of Object.entries(routes)) {
       for (const suffix of ['.webp','-sm.webp']) assert(existsSync(path.join(root,'assets/img',m[1]+suffix)),file+' missing scene');
     }
     if(page==='home'){
+      has('id="opening"');has('id="factories"');has('id="sky-composer"');
+      has('assets/opening/show.js?v=');has('assets/opening/tall.avif');
+      has('assets/brands/sky-'+languages[i].id+'.jpg');
+      assert.equal(html.match(/\bdata-flight="/g)?.length,3,'Missing opening scene');
       assert(graph.find(e=>e['@type']==='WebSite'));
       assert(graph.find(e=>e['@type']==='Organization' && e.email===email));
       for(const id of ['top','problem','group','drone','fireworks','catalog','compliance','process','compare','gallery','contact'])has('id="'+id+'"');

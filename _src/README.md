@@ -20,6 +20,15 @@ Preview over local HTTP so the browser can load the optional light show module. 
 - `assets/site.js` and `assets/style.css` implement the layout and interactions. Factory links, product descriptions, navigation and contact links remain available without JavaScript. The inquiry form builds a draft in the visitor's mail app and also offers a copy option. There is no form submission endpoint or contact database. The only options carried in links are the topic, public category IDs and gallery filter.
 - `assets/factory/sky.js` is an original 24-second browser animation. It is loaded when requested. Keep its simulation label separate from the performance gallery. Users can pause, replay or seek, and reduced-motion mode starts paused.
 
+## Interactive opening
+
+`opening.mjs` supplies the localized landing scene and controls. `assets/opening/` contains the original animation and its local fallback images. The night skyline is an AI-generated illustration. The fireworks, flock and reflections are animated artwork, separate from the gallery of real events.
+
+- `show.js` handles gestures, accessible controls and the animation clock. The default is silent playback. With reduced motion enabled, the first frame remains still until the visitor presses play. The clock pauses off screen and while a dialog is open.
+- `remote.js` and `thread.js` draw to an offscreen canvas. `night.js` also runs directly when worker rendering is unavailable. `glow.js` provides WebGL 2 and Canvas 2D renderers. `bounds.js` sets the stage proportions. `flock.js` and `fire.js` define the three automatic formations and the light effects.
+- `letters.js` samples the visitor’s local text into a point cloud. It stays in the tab and is never included in a request, URL or persistent storage. `card.js` runs on demand to save a 1200 × 1600 poster locally. Test both short and long text, including Chinese.
+- If the opening changes, regenerate the first frame at landscape, tablet and phone proportions. Keep social previews in `assets/brands/sky-*.jpg` at 1200 × 630. Exercise playback, pause, rotation, the name dialog, poster download, immersive mode, keyboard return and the static version without JavaScript.
+
 ## The two brands and the 3D showroom
 
 The header, footer, company profile and icons use the original `images/logo.png` for After Dark Pyro. The original file is checksummed by `check.mjs`. The Nanjing Modern Drone wordmark and standalone symbol are separate outlined SVG files in `assets/brands/`. The company uses “Nanjing Modern Drone Manufacture” as the full display name for its show drone operation. Keep this wording in the factory descriptions, the two hero panels and the structured brand data.

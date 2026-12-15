@@ -7,6 +7,7 @@ const version = file => createHash('sha256').update(readFileSync(new URL('../ass
 export const previewRevision=version('factory/sky.js');
 const css=version('style.css'), js=version('site.js');
 const roomCss=version('experience/room.css'), roomScript=version('experience/room.js');
+const openingCss=version('opening/opening.css'), show=version('opening/show.js');
 function structured(ctx) {
   const {lang,page,w,i,m,photo}=ctx;
   const orgID = base+'#organization', siteID=base+'#website', website={'@id':siteID}, publisher={'@id':orgID};
@@ -62,9 +63,10 @@ export function head(ctx) {
  const {lang,page,i,m,root} = ctx;
  const [title,desc]=m, url=canonical(page,i);
  const alternates = [...languages.map((l,j)=>[l.html,canonical(page,j)]),['x-default',canonical(page,0)]];
- const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/factory_assembly2.jpg',aircraft:'assets/brands/drone.jpg',home:'assets/brands/factories.jpg',contact:'assets/brands/factories.jpg'};
+ const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/factory_assembly2.jpg',aircraft:'assets/brands/drone.jpg',home:'assets/brands/sky-'+ctx.lang.id+'.jpg',contact:'assets/brands/factories.jpg'};
  const social=ogImages[page]||'assets/brands/fireworks.jpg';
  const socialName=ctx.photo.photos.find(p=>p.path===social)?.alt||(
+   page==='home'?ctx.t('Nanchang Fireworks · Fireworks and a phoenix drone light show illustration','南昌烟花实业 · 凤凰无人机编队与烟花联动模拟','Nanchang Fireworks · Simulación de un fénix con drones y pirotecnia','Nanchang Fireworks · Simulation de feux d’artifice et de drones formant un phénix'):
    social.endsWith('/factories.jpg')?brand+' · '+pyro+' / '+nmd:
    social.endsWith('/fireworks.jpg')?pyro+' · '+ctx.w.nav.fireworks:nmd+' · '+ctx.w.nav.aircraft);
  return `<head>
@@ -93,12 +95,14 @@ export function head(ctx) {
   <meta name="twitter:image:alt" content="${h(socialName)}">
   <link rel="icon" href="${root}images/logo.png" type="image/png">
   <link rel="apple-touch-icon" href="${root}images/logo.png">
-  ${page==='home'||page==='fireworks'?`<link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" href="${root}assets/experience/bloom-small.avif" fetchpriority="high">`:''}
+  ${page==='fireworks'?`<link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" href="${root}assets/experience/bloom-small.avif" fetchpriority="high">`:''}
   <link rel="preload" href="${root}assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
-  ${ctx.i!==1&&page==='home'?'<link rel="preload" href="'+root+'assets/factory/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>':''}
+  ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js">`).join('\n  '):''}
   <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
   ${immersive(page)?`<link rel="stylesheet" href="${root}assets/experience/room.css?v=${roomCss}">`:''}
-  <script type="application/ld+json">${structured(ctx)}</script>
+  ${page==='home'?`<link rel="stylesheet" href="${root}assets/opening/opening.css?v=${openingCss}">
+  <script type="module" src="${root}assets/opening/show.js?v=${show}"></script>
+  `:''}<script type="application/ld+json">${structured(ctx)}</script>
   <script src="${root}assets/site.js?v=${js}" defer></script>
   ${immersive(page)?`<script src="${root}assets/experience/room.js?v=${roomScript}" type="module"></script>`:''}
 </head>`;

@@ -15,7 +15,7 @@ export function cover(ctx,art) {
       <source type="image/avif" media="(max-width: 760px)" srcset="${base}-small.avif">
       <source type="image/avif" srcset="${base}-cover.avif">
       <source media="(max-width: 760px)" srcset="${base}-small.webp">
-      <img src="${base}-cover.webp" width="${air?1290:1120}" height="${air?860:896}" ${studio&&ctx.page==='home'?'loading="lazy"':'fetchpriority="high"'} alt="${alt}" draggable="false">
+      <img src="${base}-cover.webp" width="${air?1290:1120}" height="${air?860:896}" ${ctx.page==='home'?'loading="lazy"':'fetchpriority="high"'} alt="${alt}" draggable="false">
     </picture>
   </div>`;
 }

@@ -1,4 +1,5 @@
 import { icon } from './icons.mjs';
+import { opening } from './opening.mjs';
 import { escape as h } from './components.mjs';
 import { ranges } from './catalog.mjs';
 import {cover,launch,wings,nmd,pyro} from './experience.mjs';
@@ -32,7 +33,8 @@ export function homePage(ctx,ui) {
  const show=t('From the factory to the sky','从工厂到演出现场','De la fábrica al cielo','De l’usine au ciel');
  const selector=t('What we make','工厂产品','Nuestros productos','Nos produits');
  const selected=t(['Fireworks','Show drones'],['烟花系列','表演无人机'],['Pirotecnia','Drones'],['Feux d’artifice','Drones']);
- return `<div class="stage">
+ return `${opening(ctx,ui)}
+ <div class="stage" id="factories">
    <div class="duet">
     ${portal}
     <div class="divider js-only"><div class="drag" role="slider" tabindex="0" aria-valuenow="50" aria-valuemin="36" aria-valuemax="64" aria-label="${t('Adjust the factory split','调整两座工厂的画面占比','Ajustar vista de las fábricas','Ajuster la vue des usines')}">${icon('shift')}</div></div>
@@ -45,7 +47,7 @@ export function homePage(ctx,ui) {
  </div>
  <section class="identity shell section" id="group">
    <div class="identity-row" id="problem">
-    <div>${kicker(w.identity)}<h1>${i===1?homeTitle.replace('，','，<br>'):homeTitle}</h1></div>
+    <div>${kicker(w.identity)}<h2>${i===1?homeTitle.replace('，','，<br>'):homeTitle}</h2></div>
     <div class="lead-block"><p>${intro}</p>${link('about',w.moreAbout)}</div>
    </div>
    <dl class="figures" id="compare">${highlights.map(([num,unit])=>`<div><dt>${unit}</dt><dd>${num}</dd></div>`).join('')}</dl>

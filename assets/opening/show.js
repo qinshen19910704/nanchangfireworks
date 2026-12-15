@@ -1,0 +1,328 @@
+import {remote} from './remote.js';
+import {audio} from './sound.js';
+import {lettering} from './letters.js';
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const stage=document.querySelector('#opening');
+if(stage)start(stage);
+
+function start(stage){
+  const one=s=>stage.querySelector(s);
+  const target=one('.sky-target'),cursor=one('.sky-cursor'),river=one('.riverside');
+  const scenes=Array.from(stage.querySelectorAll('[data-flight]'));
+  const play=one('[data-tool=play]'),sound=one('[data-tool=sound]'),focus=one('[data-tool=focus]');
+  const hint=one('.sky-hint'),compose=one('.sky-write'),panel=one('#sky-composer');
+  const input=one('#sky-letters'),launch=one('.light-up');
+  let inscription=null;
+  const dialogs=Array.from(document.querySelectorAll('dialog'));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const audioBus=audio();
+  const hold=8.65,travel=1.34;
+  let canvas=one('canvas'),engine,plan,ready=false,visible=true,immersive=false,muted=true,paused=reduced.matches;
+  let raf=0,prior=0,clock=0,elapsed=0,scene=0,destination=0,transition=0,progress=0,shots=0;
+  let manual=null,tracked=null,suppressClick=false,yaw=0,pitch=0,hoverX=0,hoverY=0,angle=0,tilt=0;
+  let restoreTimer=0,resizeTimer=0,scrollPosition=0,simple=false,frames=0,lag=0,cap=1;
+  const blocked=()=>!visible||document.hidden||dialogs.some(d=>d.open);
+  const nextFrame=()=>{if(ready&&!raf&&!blocked())raf=requestAnimationFrame(update)};
+  const button=(b,on)=>{
+    b.classList.toggle('enabled',on);
+    b.setAttribute('aria-label',b.title=on?b.dataset.on:b.dataset.off);
+  };
+  function buttons(){
+    button(play,!paused);button(sound,!muted);button(focus,immersive);
+    scenes.forEach((b,n)=>b.setAttribute('aria-pressed',String(destination===n)));
+    stage.classList.toggle('is-playing',!paused);
+    stage.classList.toggle('writing',destination===3);
+  }
+  function adjust(){
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(w<1||h<1||!engine)return;
+    const limit=engine.fast?(simple?1.4e6:3.1e6):1.22e6;
+    cap=Math.min(Math.max(devicePixelRatio||1,1),2.5,Math.sqrt(limit/(w*h)));
+    plan=engine.resize(w,h,cap,immersive);
+    if(ready)paint();
+    nextFrame();
+  }
+  function onResize(){
+    if(resizeTimer)return;
+    resizeTimer=requestAnimationFrame(()=>{resizeTimer=0;adjust()});
+  }
+  function resetAngle(){
+    clearTimeout(restoreTimer);
+    manual=null;tracked=null;yaw=pitch=0;
+    if(paused||reduced.matches){angle=hoverX;tilt=hoverY}
+    nextFrame();
+  }
+  function select(n,automatic=false){
+    if(!automatic)resetAngle();
+    progress=0;
+    if(transition>.5)scene=destination;
+    if(paused||reduced.matches)scene=n;
+    destination=n;
+    transition=0;
+    if(!automatic){
+      if(!muted)audioBus.chime(n%3);
+      if(destination===scene&&!paused)celebrate();
+    }
+    buttons();
+    nextFrame();
+  }
+  function paint(){
+    if(!plan)return;
+    const frame=engine.paint({t:elapsed,scene,next:destination,phase:transition,angle,pitch:tilt,clock,
+      cue:muted||paused?null:audioBus.boom,simple});
+    shots=frame.active;
+    scenes[destination]?.style.setProperty('--flight-progress',String(paused?1:Math.max(.025,Math.min(progress/hold,1))));
+  }
+  function update(ms){
+    raf=0;
+    if(!ready||blocked())return;
+    const interval=prior?ms-prior:16.67;
+    const direct=tracked||manual||shots;
+    // Cap unattended GPU and software work. Sleep entirely outside the viewport.
+    const hz=simple?24:direct?60:40;
+    if(prior&&!direct&&interval<1000/hz-1.35){nextFrame();return}
+    prior=ms;
+    const step=Math.min(.1,interval*.001);
+    clock+=step;
+    if(!paused){
+      elapsed+=step;
+      if(scene!==destination){
+        transition+=step/travel;
+        if(transition>=1){transition=0;scene=destination}
+      }else if(!manual&&destination!==3){
+        progress+=step;
+        if(progress>=hold)select((scene+1)%scenes.length,true);
+      }
+    }
+    const response=reduced.matches?1:1-Math.exp(-(tracked?26:6.4)*step);
+    const a=manual?yaw:hoverX,b=manual?pitch:hoverY;
+    angle+=(a-angle)*response;tilt+=(b-tilt)*response;
+    paint();
+    if(!simple&&++frames===28){
+      if(lag>9){simple=true;adjust()}
+      frames=0;lag=0;
+    }else if(interval>52&&interval<210)lag++;
+    if(!paused||shots||Math.abs(a-angle)+Math.abs(b-tilt)>.00095)nextFrame();
+  }
+  function watch(){
+    const inactive=blocked();
+    if(!muted)audioBus.enable(!inactive);
+    if(raf)cancelAnimationFrame(raf);
+    prior=raf=0;
+    if(!inactive)nextFrame();
+  }
+  function pause(value){
+    paused=value;
+    if(paused&&scene!==destination){
+      scene=destination;transition=0;
+    }
+    if(paused)hoverX=hoverY=0;
+    buttons();watch();
+  }
+  function expand(value){
+    if(value===immersive)return;
+    if(value)scrollPosition=window.scrollY;
+    immersive=value;
+    if(!value&&destination===3){
+      scene=destination=transition=progress=0;
+    }
+    document.documentElement.classList.toggle('sky-focus',value);
+    document.querySelectorAll('body > :is(header,footer,.skip),main > :not(#opening)').forEach(el=>{el.inert=value});
+    if(!value)window.scrollTo({top:scrollPosition,behavior:'instant'});
+    hoverX=hoverY=0;
+    if(value)one('.leave-sky').focus({preventScroll:true});
+    else focus.focus({preventScroll:true});
+    resetAngle();buttons();adjust();
+  }
+  function ignite(x,y){
+    if(!ready)return;
+    engine.ignite(clamp(x,.01,.99),clamp(y,.015,.98),clock);
+    if(!muted)audioBus.boom(-1,0,.229);
+    prior=0;nextFrame();
+  }
+  function celebrate(){
+    const direction=Math.random()>.5?-1:1;
+    ignite((plan.cx+direction*plan.scale*(195+Math.random()*191))/plan.w,
+           (plan.cy+plan.scale*(Math.random()*252-191))/plan.h);
+  }
+  function remember(){
+    clearTimeout(restoreTimer);
+    if(!paused)restoreTimer=setTimeout(resetAngle,1150);
+  }
+  function release(e){
+    if(!tracked||tracked.id!==e.pointerId)return;
+    target.classList.remove('turning');
+    if(tracked.dragged)suppressClick=true;
+    if(manual)remember();
+    tracked=null;
+  }
+  function hover(e){
+    const rect=target.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    if(!paused&&!reduced.matches&&(e.pointerType==='mouse'||tracked))engine.trace(x,y,clock);
+    if(e.pointerType==='mouse'&&!tracked){
+      cursor.style.transform=`translate3d(${x}px,${y}px,0)`;
+      target.classList.add('tracking');
+      if(!paused&&!reduced.matches){
+        hoverX=clamp((x-plan.cx)/plan.w,-.5,.5)*.29;
+        hoverY=clamp((y-plan.cy)/plan.h,-.5,.5)*.19;
+      }
+    }
+    if(!tracked||e.pointerId!==tracked.id)return;
+    const dx=e.clientX-tracked.x,dy=e.clientY-tracked.y;
+    if(!tracked.dragged&&Math.hypot(dx,dy)<7)return;
+    tracked.dragged=manual=true;
+    target.classList.add('turning');
+    const distance=Math.max(275,plan.scale*1000);
+    yaw=tracked.angle+dx*3.7/distance;
+    pitch=clamp(tracked.tilt-dy*2.2/distance,-.83,.83);
+    nextFrame();
+  }
+  function controls(){
+    play.addEventListener('click',()=>{resetAngle();pause(!paused)});
+    focus.addEventListener('click',()=>expand(!immersive));
+    sound.hidden=!audioBus.available;
+    sound.addEventListener('click',()=>{
+      muted=!audioBus.enable(muted);
+      if(!muted)audioBus.chime(destination);
+      buttons();
+    });
+    scenes.forEach((el,n)=>el.addEventListener('click',()=>select(n)));
+    hint.addEventListener('click',celebrate);
+    one('.leave-sky').addEventListener('click',()=>expand(false));
+    const save=one('.save-sky'),label=save.querySelector('span'),original=label.textContent;
+    save.addEventListener('click',async()=>{
+      if(!inscription||save.disabled)return;
+      save.disabled=true;
+      label.textContent=save.dataset.working;
+      try{
+        const {card}=await import('./card.js');
+        const file=await card(inscription);
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(file);
+        link.download='Nanchang-Fireworks.jpg';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),45000);
+        label.textContent=original;
+      }catch{label.textContent=save.dataset.failed}
+      finally{save.disabled=false}
+    });
+    compose.hidden=typeof panel.showModal!=='function';
+    compose.addEventListener('click',()=>{
+      panel.showModal();input.focus({preventScroll:true});input.select();
+      launch.disabled=!input.value.trim();
+    });
+    one('.letter-close').addEventListener('click',()=>panel.close());
+    panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
+    input.addEventListener('input',()=>{launch.disabled=!input.value.trim()});
+    panel.querySelector('form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const data=lettering(input.value);
+      if(!data){input.focus();input.select();return}
+      inscription=data;
+      engine.letter(data);
+      panel.close();
+      if(!immersive)expand(true);
+      select(3);
+      if(!paused){ignite(.14,.28);ignite(.86,.28)}
+      target.focus({preventScroll:true});
+    });
+    target.addEventListener('click',e=>{
+      if(!e.detail){celebrate();return}
+      if(suppressClick){suppressClick=false;return}
+      const rect=target.getBoundingClientRect();
+      ignite((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
+    });
+    target.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      clearTimeout(restoreTimer);
+      suppressClick=false;
+      tracked={id:e.pointerId,x:e.clientX,y:e.clientY,angle,tilt};
+      target.setPointerCapture(e.pointerId);
+    });
+    target.addEventListener('pointermove',hover);
+    target.addEventListener('pointerleave',()=>{
+      target.classList.remove('tracking');
+      hoverX=hoverY=0;
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(k=>target.addEventListener(k,release));
+    target.addEventListener('keydown',e=>{
+      if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+      e.preventDefault();
+      if(e.key==='Home'){hoverX=hoverY=angle=tilt=0;resetAngle();return}
+      if(!manual){yaw=angle;pitch=tilt}
+      manual=true;
+      yaw+=e.key==='ArrowLeft'?-.29:e.key==='ArrowRight'?.29:0;
+      pitch=clamp(pitch+(e.key==='ArrowUp'?.22:e.key==='ArrowDown'?-.22:0),-.83,.83);
+      remember();nextFrame();
+    });
+    document.addEventListener('keydown',e=>{
+      if(immersive&&!panel.open&&e.key==='Escape'){e.preventDefault();expand(false)}
+    });
+    reduced.addEventListener?.('change',()=>pause(reduced.matches));
+    window.addEventListener('resize',onResize,{passive:true});
+    if('ResizeObserver' in window)new ResizeObserver(onResize).observe(stage);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;watch()}).observe(stage);
+    }
+    const modalChange=new MutationObserver(watch);
+    dialogs.forEach(el=>modalChange.observe(el,{attributes:true,attributeFilter:['open']}));
+    document.addEventListener('visibilitychange',watch);
+    window.addEventListener('pagehide',()=>{if(!muted)audioBus.enable(false)});
+    window.addEventListener('pageshow',watch);
+  }
+  let bound=false;
+  function reveal(){
+    if(!bound){
+      controls();
+      buttons();
+      bound=true;
+      target.hidden=one('.sky-deck').hidden=one('.sky-tools').hidden=false;
+    }
+    ready=true;
+    if(simple!==!engine.fast||plan.w!==stage.clientWidth||plan.h!==stage.clientHeight){
+      simple=!engine.fast;
+      adjust();
+    }
+    stage.classList.add('lit');
+    nextFrame();
+  }
+  async function enter(mode){
+    const threaded=mode==='worker';
+    ready=false;
+    stage.classList.remove('lit');
+    if(engine){
+      engine.stop?.();
+      engine=null;
+    }
+    if(!threaded){
+      const fresh=canvas.cloneNode(false);
+      canvas.replaceWith(fresh);canvas=fresh;
+    }
+    try{
+      if(threaded){
+        engine=remote(canvas,river,reveal,()=>enter('direct'));
+      }else{
+        const {night}=await import('./night.js');
+        engine=night(canvas,river,mode==='cpu');
+      }
+      simple=!engine.fast;
+      if(inscription)engine.letter(inscription);
+      adjust();
+      paint();
+      if(!threaded){
+        reveal();
+        if(engine.fast)canvas.addEventListener('webglcontextlost',e=>{
+          e.preventDefault();
+          enter('cpu');
+        },{once:true});
+      }
+    }catch{
+      if(mode!=='cpu'){enter(threaded?'direct':'cpu');return}
+      if(immersive)expand(false);
+      target.hidden=one('.sky-deck').hidden=one('.sky-tools').hidden=true;
+    }
+  }
+  const supported=canvas.transferControlToOffscreen&&window.Worker&&location.protocol!=='file:';
+  enter(supported?'worker':'direct');
+}
