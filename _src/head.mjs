@@ -5,6 +5,7 @@ import { escape as h } from './components.mjs';
 import { immersive, pyro, nmd } from './experience.mjs';
 const version = file => createHash('sha256').update(readFileSync(new URL('../assets/'+file, import.meta.url))).digest('hex').slice(0,9);
 export const previewRevision=version('factory/sky.js');
+const inside=version('views/inside.css');
 const css=version('style.css'), js=version('site.js');
 const roomCss=version('experience/room.css'), roomScript=version('experience/room.js');
 const openingCss=version('opening/opening.css'), show=version('opening/show.js');
@@ -95,11 +96,11 @@ export function head(ctx) {
   <meta name="twitter:image:alt" content="${h(socialName)}">
   <link rel="icon" href="${root}images/logo.png" type="image/png">
   <link rel="apple-touch-icon" href="${root}images/logo.png">
-  ${page==='fireworks'?`<link rel="preload" as="image" type="image/avif" media="(max-width: 760px)" href="${root}assets/experience/bloom-small.avif" fetchpriority="high">`:''}
   <link rel="preload" href="${root}assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
-  ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js${name==='remote'?'?v=photo1':''}">`).join('\n  '):''}
+  ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js${name==='remote'?'?v=light1':''}">`).join('\n  '):''}
   <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
   ${immersive(page)?`<link rel="stylesheet" href="${root}assets/experience/room.css?v=${roomCss}">`:''}
+  ${page!=='home'?`<link rel="stylesheet" href="${root}assets/views/inside.css?v=${inside}">`:''}
   ${page==='home'?`<link rel="stylesheet" href="${root}assets/opening/opening.css?v=${openingCss}">
   <script type="module" src="${root}assets/opening/show.js?v=${show}"></script>
   `:''}<script type="application/ld+json">${structured(ctx)}</script>

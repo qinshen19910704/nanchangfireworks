@@ -1,4 +1,4 @@
-import {remote} from './remote.js?v=photo1';
+import {remote} from './remote.js?v=light1';
 import {audio} from './sound.js';
 import {lettering} from './letters.js';
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -27,8 +27,36 @@ function start(stage){
   let raf=0,prior=0,clock=0,elapsed=0,scene=0,destination=0,transition=0,progress=0,shots=0;
   let manual=null,tracked=null,suppressClick=false,yaw=0,pitch=0,hoverX=0,hoverY=0,angle=0,tilt=0;
   let restoreTimer=0,resizeTimer=0,scrollPosition=0,simple=false,frames=0,lag=0,cap=1;
+  // Aim for even pacing across 60/90/120/144 Hz panels. Skip idle ticks
+  // between deadlines and let a new touch wake the animation immediately.
+  let timer=0,due=0,portion=1,lastBar=null,lastUnit=-1,pressure=0,behind=0;
+  let lastPointer=null;
+  const economical=navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=2;
   const blocked=()=>!visible||document.hidden||dialogs.some(d=>d.open);
-  const nextFrame=()=>{if(ready&&!raf&&!blocked())raf=requestAnimationFrame(update)};
+  function nextFrame(urgent=false){
+    if(!ready||blocked())return;
+    if(urgent){
+      due=0;clearTimeout(timer);timer=0;
+    }
+    if(raf||timer)return;
+    const wait=due-performance.now()-9;
+    if(wait>3)timer=setTimeout(()=>{timer=0;if(!blocked())raf=requestAnimationFrame(update)},wait);
+    else raf=requestAnimationFrame(update);
+  }
+  function rate(){
+    if(!immersive&&portion<.7&&!tracked&&!shots)return 12;
+    if(pressure===2)return 20;
+    if(simple||economical||pressure)return tracked?30:24;
+    if(tracked||manual)return 48;
+    if(shots)return 36;
+    return 30;
+  }
+  function budget(){
+    if(pressure===2)return 480000;
+    if(pressure||!engine.fast)return 745000;
+    if(economical)return 1070000;
+    return immersive?1880000:1550000;
+  }
   const button=(b,on)=>{
     b.classList.toggle('enabled',on);
     b.setAttribute('aria-label',b.title=on?b.dataset.on:b.dataset.off);
@@ -43,7 +71,8 @@ function start(stage){
   function adjust(){
     const w=stage.clientWidth,h=stage.clientHeight;
     if(w<1||h<1||!engine)return;
-    const limit=engine.fast?(simple?1.4e6:3.1e6):1.22e6;
+    const limit=budget();
+    stage.classList.toggle('lean',!engine.fast||economical||pressure>0);
     cap=Math.min(Math.max(devicePixelRatio||1,1),2.5,Math.sqrt(limit/(w*h)));
     plan=engine.resize(w,h,cap,immersive);
     if(ready)paint();
@@ -80,17 +109,28 @@ function start(stage){
     const frame=engine.paint({t:elapsed,scene,next:destination,phase:transition,angle,pitch:tilt,clock,
       cue:muted||paused?null:audioBus.boom,simple});
     shots=frame.active;
-    scenes[destination]?.style.setProperty('--flight-progress',String(paused?1:Math.max(.025,Math.min(progress/hold,1))));
+    const bar=scenes[destination],unit=paused?100:Math.max(3,Math.min(100,Math.floor(progress/hold*50)*2));
+    if(bar&&(bar!==lastBar||unit!==lastUnit)){
+      bar.style.setProperty('--flight-progress',String(unit*.01));
+      lastUnit=unit;lastBar=bar;
+    }
   }
   function update(ms){
     raf=0;
     if(!ready||blocked())return;
-    const interval=prior?ms-prior:16.67;
-    const direct=tracked||manual||shots;
-    // Cap unattended GPU and software work. Sleep entirely outside the viewport.
-    const hz=simple?24:direct?60:40;
-    if(prior&&!direct&&interval<1000/hz-1.35){nextFrame();return}
+    const period=1000/rate();
+    if(ms+.9<due){nextFrame();return}
+    const interval=prior?ms-prior:period;
+    if(engine.pending&&prior&&interval<period*1.8&&!tracked&&!shots){
+      due=ms+Math.min(12,period*.35);nextFrame();return;
+    }
+    due=due>0&&ms-due<period*.84?due+period:ms+period;
     prior=ms;
+    if(lastPointer){
+      const {x,y}=lastPointer;
+      if(!paused&&!reduced.matches)engine.trace(x,y,clock);
+      lastPointer=null;
+    }
     const step=Math.min(.1,interval*.001);
     clock+=step;
     if(!paused){
@@ -107,17 +147,27 @@ function start(stage){
     const a=manual?yaw:hoverX,b=manual?pitch:hoverY;
     angle+=(a-angle)*response;tilt+=(b-tilt)*response;
     paint();
-    if(!simple&&++frames===28){
-      if(lag>9){simple=true;adjust()}
-      frames=0;lag=0;
-    }else if(interval>52&&interval<210)lag++;
+    // React to measured late frames, including slow integrated graphics.
+    // Ignore occasional stalls, partial visibility and tab restores.
+    if(!paused&&portion>.7&&interval<550){
+      if(interval>period*1.5+5)lag++;
+      if(++frames===18){
+        if(lag>=6&&pressure<2){
+          pressure++;simple=true;behind=0;adjust();
+        }else if(!lag&&pressure&&++behind>=9){
+          pressure--;simple=!engine.fast||pressure>0;behind=0;adjust();
+        }else if(lag)behind=0;
+        frames=lag=0;
+      }
+    }
     if(!paused||shots||Math.abs(a-angle)+Math.abs(b-tilt)>.00095)nextFrame();
   }
   function watch(){
     const inactive=blocked();
+    stage.classList.toggle('resting',inactive);
     if(!muted)audioBus.enable(!inactive);
     if(raf)cancelAnimationFrame(raf);
-    prior=raf=0;
+    clearTimeout(timer);prior=raf=timer=due=0;
     if(!inactive)nextFrame();
   }
   function pause(value){
@@ -148,7 +198,7 @@ function start(stage){
     if(!ready)return;
     engine.ignite(clamp(x,.01,.99),clamp(y,.015,.98),clock);
     if(!muted)audioBus.boom(-1,0,.229);
-    prior=0;nextFrame();
+    nextFrame(true);
   }
   function celebrate(){
     const direction=Math.random()>.5?-1:1;
@@ -169,7 +219,7 @@ function start(stage){
   function hover(e){
     const rect=target.getBoundingClientRect();
     const x=e.clientX-rect.left,y=e.clientY-rect.top;
-    if(!paused&&!reduced.matches&&(e.pointerType==='mouse'||tracked))engine.trace(x,y,clock);
+    if(!paused&&!reduced.matches&&(e.pointerType==='mouse'||tracked))lastPointer={x,y};
     if(e.pointerType==='mouse'&&!tracked){
       cursor.style.transform=`translate3d(${x}px,${y}px,0)`;
       target.classList.add('tracking');
@@ -206,7 +256,7 @@ function start(stage){
       save.disabled=true;
       label.textContent=save.dataset.working;
       try{
-        const {card}=await import('./card.js?v=photo1');
+        const {card}=await import('./card.js?v=light1');
         const file=await card(inscription);
         const link=document.createElement('a');
         link.href=URL.createObjectURL(file);
@@ -236,7 +286,7 @@ function start(stage){
       album.scrollTop=0;
       try{
         if(!editor){
-          const {studio}=await import('./studio.js');
+          const {studio}=await import('./studio.js?v=light1');
           if(!editor){
             editor=studio(album,data=>{forget=false;present(data,4)});
             pick.removeEventListener('click',earlyPick);
@@ -270,6 +320,7 @@ function start(stage){
       clearTimeout(restoreTimer);
       suppressClick=false;
       tracked={id:e.pointerId,x:e.clientX,y:e.clientY,angle,tilt};
+      nextFrame(true);
       target.setPointerCapture(e.pointerId);
     });
     target.addEventListener('pointermove',hover);
@@ -295,7 +346,11 @@ function start(stage){
     window.addEventListener('resize',onResize,{passive:true});
     if('ResizeObserver' in window)new ResizeObserver(onResize).observe(stage);
     if('IntersectionObserver' in window){
-      new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;watch()}).observe(stage);
+      new IntersectionObserver(([entry])=>{
+        portion=entry.intersectionRatio;
+        visible=entry.isIntersecting&&portion>.055;
+        watch();
+      },{threshold:[0,.06,.7,1]}).observe(stage);
     }
     const modalChange=new MutationObserver(watch);
     dialogs.forEach(el=>modalChange.observe(el,{attributes:true,attributeFilter:['open']}));
@@ -335,9 +390,10 @@ function start(stage){
       if(threaded){
         engine=remote(canvas,river,reveal,()=>enter('direct'));
       }else{
-        const {night}=await import('./night.js?v=photo1');
+        const {night}=await import('./night.js?v=light1');
         engine=night(canvas,river,mode==='cpu');
       }
+      pressure=frames=lag=behind=0;
       simple=!engine.fast;
       if(inscription)engine.letter(inscription);
       adjust();

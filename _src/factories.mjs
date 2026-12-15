@@ -1,3 +1,4 @@
+import {panorama,caption,dial} from './views.mjs';
 import { icon } from './icons.mjs';
 import { escape as h } from './components.mjs';
 import { ranges } from './catalog.mjs';
@@ -32,11 +33,11 @@ export function fireworksPage(ctx,ui) {
  ]);
  const credit=t('Resized for the web','已压缩适配网页','Tamaño adaptado para la web','Image redimensionnée pour le web');
  const heritage=t('Our story began in 1990. In Liuyang, our teams work across fireworks manufacturing, packaging and the design of live displays.','南昌烟花实业创立于 1990 年。扎根浏阳的团队覆盖烟花制造、品牌包装和大型焰火演出设计。','Nuestra historia comenzó en 1990. En Liuyang reunimos la fabricación de pirotecnia, el diseño de envases y la creación de espectáculos.','Notre histoire commence en 1990. À Liuyang, nos équipes assurent la fabrication des feux, la création des emballages et la conception de spectacles.');
- return `<section class="plant-hero pyro-hero"><div class="shell">
-  <div class="plant-info">${bread()}${kicker(pyro+' · '+t('Liuyang, Hunan','中国 · 湖南浏阳','Liuyang, Hunan','Liuyang, Hunan'))}
+ return `<section class="plant-hero pyro-hero scene"><div class="scene-art">${panorama(ctx,'liuyang')}</div><div class="shell scene-shell">
+  <div class="scene-copy">${bread()}${kicker(pyro+' · '+t('Liuyang, Hunan','中国 · 湖南浏阳','Liuyang, Hunan','Liuyang, Hunan'))}
    <h1>${title}</h1><p>${intro}</p>
    <div class="btn-row">${button('catalog',w.catalog,'white')+link('contact?topic=export',w.quote)}</div>
-  </div><div class="plant-image">${cover(ctx,'bloom')}${launch(ctx)}</div></div></section>
+  </div><div class="plant-image"><div class="space-view space-bloom" data-stage="fireworks"></div>${launch(ctx)}</div>${caption(ctx)}</div></section>
   <section class="section manufacture shell" id="ranges">
    ${heading(w.categories,title2,sub)}
    <div class="effect-grid">${product.map(([key,name],n)=>`<a class="effect" href="${url('catalog#'+key)}">
@@ -92,12 +93,12 @@ export function aircraftPage(ctx,ui) {
  ],[
    ['Fabricant','Nanjing Modern Drone'],['Usine','Nankin, Jiangsu, Chine'],['Poids du drone','560 g'],['Autonomie','Jusqu’à 25 minutes'],['Positionnement','GPS, GLONASS, Galileo et BeiDou'],['Formations','Des centaines à plus de 1 000 drones']
  ]);
- return `<section class="plant-hero air-hero"><div class="shell">
-   <div class="plant-info">${bread()}${kicker(t('Nanjing, Jiangsu','中国 · 江苏南京','Nankín, Jiangsu','Nankin, Jiangsu'))}
+ return `<section class="plant-hero air-hero scene"><div class="shell scene-shell">
+   <div class="scene-copy">${bread()}${kicker(t('Nanjing, Jiangsu','中国 · 江苏南京','Nankín, Jiangsu','Nankin, Jiangsu'))}
    <h1>${title}</h1><p>${intro}</p>
    <div class="btn-row">${button('contact?topic=hardware',talk)+link('#workshop',tour)}</div></div>
    <div class="factory-model"><div class="machine-views">
-    <div id="model-0" class="line-art product-stage"><div class="product-brand">${wings(root)}</div>${cover(ctx,'studio')}${launch(ctx,true)}</div>
+    <div id="model-0" class="line-art product-stage"><div class="product-brand">${wings(root,true)}</div>${dial()}${cover(ctx,'eco')}${launch(ctx,true)}</div>
     <div id="model-1">${plantPhoto('factory_assembly2')}</div>
     <div id="model-2">${plantPhoto('drone_daylight_array')}</div>
    </div><div class="switch js-only" role="group" aria-label="ECO">

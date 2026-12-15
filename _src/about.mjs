@@ -21,7 +21,7 @@ export function aboutPage(ctx,ui) {
    [t('Fengxin','丰鑫 · Fengxin','Fengxin','Fengxin'),'drones#combined',t('Design for large pyromusical displays and fireworks sequences set to music.','负责大型音乐焰火设计与配乐编排。','Diseño de grandes espectáculos piromusicales y secuencias de fuegos al ritmo de la música.','Conception de grands spectacles pyromusicaux et de séquences de feux en musique.')],
    [t('Nanjing Modern Drone','南京摩登航空','Nanjing Modern Drone','Nanjing Modern Drone'),'aircraft',t('Manufacturing of the ECO performance fleet, custom drone choreography and on-site production.','在南京工厂生产并测试 ECO 系列表演无人机，也负责无人机编队设计与演出。','Montaje de la flota ECO, coreografías a medida y producción en el lugar del evento.','Assemblage de la flotte ECO, chorégraphie de drones sur mesure et production sur site.')]
  ];
- return `${pageHero({title,description,tag:t('About the company','关于我们','Nuestra empresa','Notre entreprise'),cls:'about-hero'})}
+ return `${pageHero({title,description,tag:t('About the company','关于我们','Nuestra empresa','Notre entreprise')})}
      ${stats(homeCopy(t).facts)}
      <section class="section paper teams"><div class="shell divided">
        <div>${kicker(t('The group','集团业务','El grupo','Le groupe'))}<h2>${t('Five specialist teams','五个专业团队','Cinco equipos especializados','Cinq équipes spécialisées')}</h2>

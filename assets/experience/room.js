@@ -1,4 +1,4 @@
-import {select as $,all,reduce,clamp,views,ledColors,wrap,camera,snapshot,surface,gestures,covers} from './stage.js';
+import {select as $,all,reduce,clamp,views,ledColors,wrap,camera,snapshot,surface,gestures,covers} from './stage.js?v=light1';
 
 const modal=$('#showroom');
 if(modal?.showModal)setup(modal);

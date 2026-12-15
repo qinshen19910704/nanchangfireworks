@@ -1,3 +1,4 @@
+import {panorama,caption,pageImage,subjectSketch} from './views.mjs';
 import { languages, routes, phone, email, telephone, legal } from './site.mjs';
 import { icon } from './icons.mjs';
 import {logo,pyro,nmd} from './experience.mjs';
@@ -94,23 +95,23 @@ export function components(ctx) {
    const p=findPhoto(key);
    return `<picture class="plant-photo"><source media="(min-width: 700px)" srcset="${root}assets/factory/${p.key}.webp">${photograph(key,'',priority)}</picture>`;
  }
- function pageHero({title,description,art,actions='',cls='',tag=''}) {
-   const photoArt={about:'factory_assembly2',gallery:'drone_westin'}[page];
-   const hasArt=art||photoArt;
-   return `<section class="subhero ${hasArt?'with-art':'paperless'} ${cls}">
-     <div class="shell interior">
-       <div class="sub-copy">${bread()}
-       ${tag?kicker(tag):''}<h1>${h(title)}</h1><p>${h(description)}</p>
+ function pageHero({title,description,actions='',tag=''}) {
+   return `<section class="scene">
+    <div class="scene-art">${pageImage(ctx,artwork,photograph,plantPhoto)}</div>
+    <div class="shell scene-shell">
+      <div class="scene-copy">${bread()}${tag?kicker(tag):''}
+       <h1>${h(title)}</h1><p>${h(description)}</p>
        ${actions?`<div class="btn-row">${actions}</div>`:''}</div>
-       ${hasArt?`<div class="sub-image">${art?artwork(art,'','sub-bg',true):plantPhoto(photoArt,true)}</div>`:''}
-     </div></section>`;
+      ${caption(ctx)}
+    </div>
+   </section>`;
  }
  function stats(facts) {
    return `<div class="facts"><dl class="shell" id="group">${['1990','19','5','1,000<span>+</span>'].map((v,n)=>`<div><dt>${h(facts[n])}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
  }
  function steps(title,items,tag=w.process) {
    return `<section class="section steps" id="process"><div class="shell">${heading(tag,title)}
-    <ol class="steps-grid">${items.map(([name,desc],n)=>`<li><span aria-hidden="true">${pad(n+1)}</span><h3>${h(name)}</h3><p>${h(desc)}</p></li>`).join('')}</ol>
+    <ol class="steps-grid">${items.map(([name,desc],n)=>`<li>${page==='drones'?subjectSketch(n):''}<span aria-hidden="true">${pad(n+1)}</span><h3>${h(name)}</h3><p>${h(desc)}</p></li>`).join('')}</ol>
    </div></section>`;
  }
  function comparison(title,intro,list=plans,more='') {
@@ -134,7 +135,7 @@ export function components(ctx) {
      </div></section>`;
  }
  const booking = (to='contact',label=w.quote,title=w.cta,lead=w.ctaText) =>
-   `<section class="cta" id="contact"><div class="shell">
+   `<section class="cta" id="contact">${page==='home'?'':panorama(ctx,'silk',true)}<div class="shell">
       <div>${kicker('Nanchang Fireworks')}<h2>${h(title)}</h2><p>${h(lead)}</p></div>
       <div class="cta-actions">${button(to,label,'white','northeast')}<a class="direct" href="mailto:${email}">${email}</a></div>
    </div></section>`;

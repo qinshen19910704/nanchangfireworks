@@ -1,6 +1,6 @@
-import { glow } from './glow.js';
-import { flock } from './flock.js';
-import { fire } from './fire.js?v=photo1';
+import { glow } from './glow.js?v=light1';
+import { flock } from './flock.js?v=light1';
+import { fire } from './fire.js?v=light1';
 import { layout } from './bounds.js';
 import { cloud } from './cloud.js';
 

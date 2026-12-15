@@ -1,5 +1,6 @@
+import {pixels} from './pixels.js';
 // Instanced, additive light sources. Positions and radii are in CSS pixels.
-// The same light list can also be rendered with a software sprite atlas.
+// The same light list can also be rendered with a software compositor.
 const vertex=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 geom;
@@ -37,7 +38,8 @@ void main(){
   }else{
     w=pow(1.-r2,3.)+.63*exp2(-18.*r2);
   }
-  result=vec4(rgb*w,1.);
+  vec3 ink=rgb*w;
+  result=vec4(ink,max(ink.r,max(ink.g,ink.b)));
 }`;
 function hardware(gl,data){
   function shader(type,code){
@@ -56,7 +58,7 @@ function hardware(gl,data){
   const clip=gl.getUniformLocation(p,'clip');
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE,gl.ONE);
-  gl.clearColor(0,0,0,1);
+  gl.clearColor(0,0,0,0);
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
@@ -73,53 +75,27 @@ function hardware(gl,data){
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count/10);
   };
 }
-function software(canvas,data){
-  const c=canvas.getContext('2d',{alpha:false}),cache=new Map();
-  function sprite(r,g,b,type){
-    const key=r+g*8+b*64+type*512;
-    let im=cache.get(key);
-    if(im)return im;
-    const size=type===1?112:type===2?20:44;
-    im=typeof document==='object'?document.createElement('canvas'):new OffscreenCanvas(size,size);
-    im.width=im.height=size;
-    const a=im.getContext('2d'),f=a.createImageData(size,size);
-    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
-      const x=(2*i+1)/size-1,y=(2*j+1)/size-1,u=x*x+y*y,z=(j*size+i)*4;
-      if(u>=1)continue;
-      let v;
-      if(type===0)v=1.32*2**(-94*u)+.43*2**(-22*u)+.105*2**(-4.8*u);
-      else if(type===1)v=Math.max(0,2**(-6.3*u)-.013);
-      else if(type===2)v=(1-u*u*(3-2*u))*(.86+.54*x);
-      else v=(1-u)**3+.63*2**(-18*u);
-      f.data[z]=r*36.4*v;f.data[z+1]=g*36.4*v;f.data[z+2]=b*36.4*v;f.data[z+3]=255;
+let accelerated;
+// Software WebGL has a high cost for overlapping transparent light trails.
+// Probe once per renderer before binding a context type to the real canvas.
+function hardwareAvailable(){
+  if(accelerated!==undefined)return accelerated;
+  accelerated=false;
+  try{
+    const test=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
+    const gl=test.getContext('webgl2',{failIfMajorPerformanceCaveat:true,powerPreference:'low-power'});
+    if(gl){
+      const info=gl.getExtension('WEBGL_debug_renderer_info');
+      accelerated=!info||!/swiftshader|llvmpipe|softpipe|software rasterizer|basic render|lavapipe|warp\b/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
-    a.putImageData(f,0,0);cache.set(key,im);return im;
-  }
-  return (count,w,h)=>{
-    const sx=canvas.width/w,sy=canvas.height/h;
-    c.setTransform(sx,0,0,sy,0,0);c.globalAlpha=1;
-    c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,w,h);
-    c.globalCompositeOperation='lighter';
-    for(let i=0;i<count;i+=10){
-      const x=data[i],y=data[i+1],a=data[i+2],b=data[i+3],t=data[i+7];
-      const r=data[i+4],g=data[i+5],bl=data[i+6],m=Math.max(r,g,bl);
-      if(m<.014||x< -a||y< -a||x>w+a||y>h+a)continue;
-      const co=data[i+8],si=data[i+9],k=7/m;
-      const im=sprite(Math.round(r*k),Math.round(g*k),Math.round(bl*k),t);
-      c.globalAlpha=Math.min(1,m);
-      if(si===0)c.drawImage(im,x-a,y-b,2*a,2*b);
-      else{
-        c.setTransform(co*sx,si*sy,-si*sx,co*sy,x*sx,y*sy);
-        c.drawImage(im,-a,-b,2*a,2*b);
-        c.setTransform(sx,0,0,sy,0,0);
-      }
-    }
-  };
+  }catch{}
+  return accelerated;
 }
 export function glow(canvas,forceCanvas=false){
   const data=new Float32Array(48000*10);
-  const gl=!forceCanvas&&canvas.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false,powerPreference:'low-power'});
-  const draw=gl?hardware(gl,data):software(canvas,data);
+  const gl=!forceCanvas&&hardwareAvailable()&&canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,depth:false,stencil:false,antialias:false,powerPreference:'low-power'});
+  const draw=gl?hardware(gl,data):pixels(canvas,data);
   let cursor=0,width,height;
   function dot(x,y,a,r,g,b,v=1,type=0,h=a,co=1,si=0){
     if(v<.004||cursor>=data.length||x< -a||x>width+a||y< -Math.max(h,a)||y>height+Math.max(h,a))return;
@@ -137,7 +113,9 @@ export function glow(canvas,forceCanvas=false){
     fast:!!gl, dot,line,
     resize(w,h,dpr){
       width=w;height=h;
-      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+      const cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr));
+      if(canvas.width!==cw)canvas.width=cw;
+      if(canvas.height!==ch)canvas.height=ch;
     },
 
     flush(){

@@ -1,5 +1,5 @@
 // The canvas stays on this worker. No frame-sized buffers cross the UI thread.
-import {night} from './night.js?v=photo1';
+import {night} from './night.js?v=light1';
 let stage;
 self.onmessage=({data})=>{
   try{

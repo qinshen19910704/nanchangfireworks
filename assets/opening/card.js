@@ -1,6 +1,6 @@
 // Render a separate, fixed-resolution composition so a phone can save a
 // crisp poster. The rasterised text, picture and download stay in this tab.
-import {night} from './night.js?v=photo1';
+import {night} from './night.js?v=light1';
 export async function card(letters){
   const width=1200,height=1600;
   const poster=document.createElement('canvas'),layer=document.createElement('canvas');

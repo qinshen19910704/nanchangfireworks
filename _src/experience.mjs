@@ -11,7 +11,8 @@ export function cover(ctx,art) {
  const alt=air?t('ECO show drone, 3D illustration','ECO 表演无人机三维外观示意','Ilustración 3D del dron de espectáculo ECO','Illustration 3D du drone de spectacle ECO'):
    t('Golden willow, 3D fireworks illustration','金柳烟花三维效果示意','Ilustración 3D del efecto sauce dorado','Illustration 3D du feu en saule doré');
  return `<div class="space-view space-${art}" data-stage="${air?'drone':'fireworks'}"${studio?' data-studio':''}>
-    <picture class="render-back">
+    <picture class="render-back">${ctx.page==='home'&&!studio?`
+      <source type="image/avif" data-preview-cover media="(scripting: enabled)" srcset="${base}-preview.avif">`:''}
       <source type="image/avif" media="(max-width: 760px)" srcset="${base}-small.avif">
       <source type="image/avif" srcset="${base}-cover.avif">
       <source media="(max-width: 760px)" srcset="${base}-small.webp">

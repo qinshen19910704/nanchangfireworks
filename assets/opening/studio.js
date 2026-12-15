@@ -1,4 +1,4 @@
-import {glow} from './glow.js';
+import {glow} from './glow.js?v=light1';
 import {cloud} from './cloud.js';
 import {paper,subject,print,drawPicture} from './print.js';
 

@@ -69,7 +69,7 @@ export function exportPage(ctx,ui) {
     ['Puis-je utiliser ma propre marque ?','Oui. Certaines gammes acceptent vos noms de produits et visuels. Pour le devis OEM, indiquez le marché, les références et la date de livraison visée.'],
     ['Quel délai prévoir pour une première commande ?','Comptez environ 4 à 6 semaines sur catalogue ou 6 à 8 semaines en marque propre, hors transport. Le délai dépend des articles retenus et de la validation graphique.']
   ]);
-  return `${pageHero({title,description,art:'finale',tag:'After Dark Pyro',actions:button('catalog',w.catalog)+button('contact?topic=export',w.quote,'ghost','northeast')})}
+  return `${pageHero({title,description,tag:'After Dark Pyro',actions:button('catalog',w.catalog)+button('contact?topic=export',w.quote,'ghost','northeast')})}
     ${comparison(optionsTitle,optionsDesc,plans.slice(0,2))}
     ${steps(t('Your export order','烟花出口流程','Tu pedido de exportación','Votre commande à l’export'),stepsText)}
     <section class="section docs" id="compliance">
@@ -152,7 +152,7 @@ export function oemPage(ctx,ui) {
     ['Faut-il des visuels définitifs pour un devis ?','Présentez votre idée, votre marché et les catégories envisagées. Indiquez les fichiers disponibles pour que nous puissions préciser les éléments à compléter.'],
     ['Puis-je choisir la marque After Dark Pyro ?','Oui. Si vous préférez notre marque export, demandez le catalogue After Dark Pyro pour votre marché.']
   ]);
-  return `${pageHero({title,description,tag:'OEM',art:'after-dark',cls:'sub-print',actions:button('contact?topic=oem',w.quote)+button('catalog',w.catalog,'ghost','')})}
+  return `${pageHero({title,description,tag:'OEM',actions:button('contact?topic=oem',w.quote)+button('catalog',w.catalog,'ghost','')})}
     <section class="section order-brief"><div class="shell divided"><div>
        ${kicker(t('Before you inquire','询价准备','Antes de consultar','Avant la demande'))}
        <h2>${t('What to include','准备哪些信息？','Qué incluir','Les éléments à fournir')}</h2>

@@ -78,6 +78,7 @@ save('404.html',`<!DOCTYPE html>
  <title>Page not found | Nanchang Fireworks</title>
  <link rel="icon" href="/images/logo.png" type="image/png">
  <link rel="stylesheet" href="/assets/style.css">
+ <link rel="stylesheet" href="/assets/views/inside.css">
 </head>
 <body class="not-found">
  <main><img alt="After Dark Pyro" src="/images/logo.png" width="70" height="86"><p class="mini">Nanchang Fireworks · 404</p><h1>Page not found</h1>

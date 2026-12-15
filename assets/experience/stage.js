@@ -130,90 +130,58 @@ export function gestures(node,{change,start,end,hover,leave,inline=false}){
  },true);
 }
 
-// A short introduction, then redraw only on interaction or a real viewport change.
+// Keep the initial pose as a still. Passively scrolling through the two
+// factories should never launch two 3D workers on top of the live show.
 export function covers(){
- const save=navigator.connection?.saveData;
- const stages=all('[data-stage]');
  const modals=all('dialog');
- for(const item of stages) {
-   const gate=item.closest('.gate'),node=gate||item;
+ // The two cards sit exactly one viewport down. Native lazy loading often
+ // fetches both large transparent images with the first screen. Start with
+ // small stills and let the browser pick the full source on approach.
+ const enlarge=node=>node.querySelector('[data-preview-cover]')?.remove();
+ const posters='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.intersectionRatio>=.01){
+     posters.unobserve(entry.target);
+     enlarge(entry.target);
+   }
+ },{threshold:.01}):null;
+ for(const item of all('[data-stage]')) {
+   const node=item.closest('.gate')||item;
+   if(item.querySelector('[data-preview-cover]')){
+     if(posters)posters.observe(node);else enlarge(node);
+   }
    const air=item.dataset.stage==='drone',studio=item.hasAttribute('data-studio');
    const state=snapshot(air);
-   let renderer=null,visible=false,timer=0,frame=0,previous=0,intro=0,manual=false,rendered;
-   let targetX=0,targetY=0,ax=0,ay=0;
+   let renderer=null,visible=true,frame=0,previous=0;
    const canPaint=()=>visible&&!document.hidden&&!modals.some(d=>d.open);
    function request(){
      if(renderer&&!frame&&canPaint())frame=requestAnimationFrame(render);
    }
-   function awake(){
-     if(renderer)return;
-     renderer=surface(item,{air,studio,cover:true,refresh:request});
-   }
    function render(now){
      frame=0;
      if(!canPaint())return;
-     let dt=now-previous;
-     if(dt<1000/renderer.fps-1){request();return}
-     previous=now;dt=clamp(dt,0,64)*.001;
-     const run=!manual&&!studio&&!reduce.matches&&intro<3.9;
-     const blend=1-Math.exp(-dt*7.2);
-     ax+=(targetX-ax)*blend;ay+=(targetY-ay)*blend;
-     const drifting=Math.abs(targetX-ax)+Math.abs(targetY-ay)>.001;
-     if(run)intro=Math.min(3.9,intro+dt);
-     const t=intro/3.9,arc=run?Math.sin(t*Math.PI)**2:0;
-     const fly={...state,time:intro};
-     if(!manual){
-       fly.yaw+=ax+(air?.345:.29)*arc;
-       fly.pitch+=ay+(air?.072:-.095)*arc;
-       if(!air)fly.progress+=.055*arc;
-       else fly.spin+=Math.PI*2*(t-Math.sin(2*Math.PI*t)/(2*Math.PI));
-     }
-     if(renderer.draw(fly)){rendered=fly;if(run||drifting)request()}
+     if(now-previous<1000/renderer.fps-1){request();return}
+     previous=now;
+     renderer.draw(state);
    }
    gestures(node,{
      inline:true,
      start(){
-       awake();
-       if(!manual&&rendered)Object.assign(state,rendered);
-       ax=ay=targetX=targetY=0;manual=true;
+       if(renderer)return;
+       renderer=surface(item,{air,studio,cover:true,refresh:request});
+       if('ResizeObserver' in window)new ResizeObserver(request).observe(item);
+       else window.addEventListener('resize',request);
+       if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+         visible=entry.isIntersecting;
+         if(visible)request();
+       }).observe(item);
      },
      change(x,y){
        state.yaw=wrap(state.yaw+x);
-       state.pitch=clamp(state.pitch+y,-1.45,1.48);request();
-     },
-     hover(e){
-       if(manual||reduce.matches||e.target.closest('button')||!canPaint())return;
-       awake();
-       const r=node.getBoundingClientRect();
-       targetX=((e.clientX-r.left)/r.width-.5)*.60;
-       targetY=((e.clientY-r.top)/r.height-.5)*.28;
+       state.pitch=clamp(state.pitch+y,-1.45,1.48);
        request();
-     },
-     leave(){
-       targetX=targetY=0;request();
      }
    });
-   function watch(){
-     if(!canPaint()){cancelAnimationFrame(frame);frame=0;return}
-     if(renderer)request();
-     else if(!save&&!reduce.matches&&!studio&&!timer){
-       timer=setTimeout(()=>{
-         timer=0;
-         if(!canPaint()||reduce.matches)return;
-         if(window.requestIdleCallback)requestIdleCallback(()=>{if(canPaint())awake()},{timeout:2600});
-         else awake();
-       },air?1120:850);
-     }
-   }
-   if('IntersectionObserver' in window){
-     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;watch()}).observe(item);
-   }else{visible=true;watch()}
-   if('ResizeObserver' in window)new ResizeObserver(request).observe(item);
-   else window.addEventListener('resize',request);
-   document.addEventListener('visibilitychange',watch);
-   reduce.addEventListener?.('change',watch);
-   modals.forEach(dialog=>dialog.addEventListener('close',watch));
-   window.addEventListener('pageshow',watch);
+   window.addEventListener('pageshow',request);
    window.addEventListener('pagehide',e=>{if(!e.persisted)renderer?.dispose()});
  }
 }

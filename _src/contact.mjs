@@ -1,3 +1,4 @@
+import {panorama} from './views.mjs';
 import { legal, email, telephone, phone } from './site.mjs';
 import { ranges } from './catalog.mjs';
 import { escape as h } from './components.mjs';
@@ -42,7 +43,7 @@ export function contactPage(ctx, ui) {
  ];
  const field=(n,name,autocomplete,required=true,type='text')=>`<div class="field"><label for="${name}">${labels[n]}${required?'':` <small>(${labels[6]})</small>`}</label>
       <input type="${type}" id="${name}" name="${name}" autocomplete="${autocomplete}" maxlength="${type==='email'?160:96}"${required?' required':''}></div>`;
- return `<section class="contact-section">
+ return `<section class="contact-section">${panorama(ctx,'silk')}
    <div class="shell">
     ${bread()}
     <div class="contact-layout">

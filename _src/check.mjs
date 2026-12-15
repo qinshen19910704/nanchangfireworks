@@ -17,7 +17,7 @@ assert.equal(createHash('sha256').update(portraitModel).digest('hex'),'9ee168ec7
 assert(read('assets/opening/mediapipe-license.txt').includes('Apache License'));
 const renderers={
   experience:['room','stage','air','bloom','sculpt','software','worker','offload','capture','codes'],
-  opening:['show','letters','remote','thread','night','bounds','flock','fire','glow','sound','card','cloud','studio','print','matte']
+  opening:['show','letters','remote','thread','night','bounds','flock','fire','glow','sound','card','cloud','studio','print','matte','pixels']
 };
 for(const [directory,modules] of Object.entries(renderers))for(const module of modules){
  const code=read('assets/'+directory+'/'+module+'.js');
@@ -60,6 +60,14 @@ for (const [page,files] of Object.entries(routes)) {
     has(pyro);
     has(nmd);
     assert(!/factory\/(?:app\.svg|mark\.svg|icon-\d+\.png)/.test(html),file+' unexpected identity');
+    if(page==='home'){
+      assert(!html.includes('assets/views/'),file+' should not load interior artwork');
+      for (const art of ['bloom','eco']) has('assets/experience/'+art+'-preview.avif');
+    }else{
+      has('assets/views/inside.css?v=');
+      assert(!html.includes('assets/opening/show.js'),file+' should not load the opening animation');
+      if(['fireworks','drones','catalog','oem','export'].includes(page))has('class="scene-note"');
+    }
     if(immersive(page)){
       has('id="showroom"');
       has('assets/experience/room.js?v=');
@@ -147,8 +155,9 @@ for(const page of found) {
 }
 assert.equal(found.size,count,'Orphan pages');
 assert(read('404.html').includes('noindex'));
-for(const m of read('assets/style.css').matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
-  const local=path.resolve(root,'assets',m[1]);
+for(const sheet of ['style.css','views/inside.css','opening/opening.css','experience/room.css'])
+for(const m of read('assets/'+sheet).matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+  const local=path.resolve(root,'assets',path.dirname(sheet),m[1]);
   assert(local.startsWith(root)&&existsSync(local),'Stylesheet references a missing resource '+m[1]);
 }
 console.log(`Passed: ${found.size} reachable pages, ${titles.size} titles, ${descriptions.size} descriptions, ${links} URL references. All language alternates, canonicals, JSON-LD, contacts, legacy anchors and sitemap entries checked.`);
