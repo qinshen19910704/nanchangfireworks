@@ -1,3 +1,4 @@
+import {companyAlbum} from './exhibition.mjs';
 import { email, telephone, phone, legal } from './site.mjs';
 import { escape as h } from './components.mjs';
 import { homeCopy } from './home.mjs';
@@ -22,6 +23,7 @@ export function aboutPage(ctx,ui) {
    [t('Nanjing Modern Drone','南京摩登航空','Nanjing Modern Drone','Nanjing Modern Drone'),'aircraft',t('Manufacturing of the ECO performance fleet, custom drone choreography and on-site production.','在南京工厂生产并测试 ECO 系列表演无人机，也负责无人机编队设计与演出。','Montaje de la flota ECO, coreografías a medida y producción en el lugar del evento.','Assemblage de la flotte ECO, chorégraphie de drones sur mesure et production sur site.')]
  ];
  return `${pageHero({title,description,tag:t('About the company','关于我们','Nuestra empresa','Notre entreprise')})}
+     ${companyAlbum(ctx,ui)}
      ${stats(homeCopy(t).facts)}
      <section class="section paper teams"><div class="shell divided">
        <div>${kicker(t('The group','集团业务','El grupo','Le groupe'))}<h2>${t('Five specialist teams','五个专业团队','Cinco equipos especializados','Cinq équipes spécialisées')}</h2>
@@ -34,7 +36,7 @@ export function aboutPage(ctx,ui) {
        </a>`).join('')}</div>
      </div></section>
      <section class="section contacts-block"><div class="shell split">
-       <figure>${photograph('drone_team_seasia')}<figcaption>${ctx.photo.photos[4].title}</figcaption></figure>
+       <figure>${photograph('drone_team_singapore')}<figcaption>${ctx.photo.photos[7].title}</figcaption></figure>
        <div>${kicker(w.location)}<h2>${t('Our Liuyang office','浏阳办公室','Oficina de Liuyang','Bureau de Liuyang')}</h2>
         <p>${h(legal)}<br><span lang="zh-Hans">南昌烟花实业有限公司</span></p>
         <address>${w.address}</address>

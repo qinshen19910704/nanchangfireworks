@@ -53,6 +53,16 @@ for (const [page,files] of Object.entries(routes)) {
     const social=html.match(/property="og:image" content="([^"]+)"/)?.[1];
     assert(social?.startsWith(base)&&existsSync(path.join(root,social.slice(base.length))),file+' preview unavailable');
     has('name="twitter:image" content="'+social+'"');
+    if(page!=='home'){
+      assert.equal(social,base+'assets/edition/share/'+page+'-'+languages[i].id+'.jpg',file+' localized social card');
+      has('assets/edition/posters.css?v=');
+      if(['fireworks','gallery','drones'].includes(page)){
+        has('data-reel');
+        has('assets/edition/reel.js?v=');
+        assert.equal((html.match(/data-take="/g)||[]).length,({fireworks:3,gallery:4,drones:2})[page]);
+      }
+      if(page==='catalog')has('data-layout="list"');
+    }
     has('href="mailto:'+email+'"');
     has('href="tel:'+telephone+'"');
     has('images/logo.png" type="image/png"');
@@ -157,7 +167,7 @@ for(const page of found) {
 }
 assert.equal(found.size,count,'Orphan pages');
 assert(read('404.html').includes('noindex'));
-for(const sheet of ['style.css','views/inside.css','opening/opening.css','experience/room.css'])
+for(const sheet of ['style.css','views/inside.css','edition/posters.css','opening/opening.css','experience/room.css'])
 for(const m of read('assets/'+sheet).matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
   const local=path.resolve(root,'assets',path.dirname(sheet),m[1]);
   assert(local.startsWith(root)&&existsSync(local),'Stylesheet references a missing resource '+m[1]);

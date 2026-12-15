@@ -82,8 +82,10 @@ export function homePage(ctx,ui) {
 export function galleryPage(ctx,ui) {
  const {photo,w}=ctx;
  return `${ui.pageHero({title:photo.title,description:photo.text,tag:w.galleryLabel})}
-    <section class="archive section" aria-label="${w.nav.gallery}">
+    <section id="photos" class="archive section" aria-label="${w.nav.gallery}">
      <div class="shell">
+       <div class="film-head"><h2>${ctx.t('Photo archive','现场影像档案','Archivo fotográfico','Archives photos')}</h2>
+        <span aria-hidden="true">${photo.photos.length} PRINTS</span></div>
        <div class="filters" role="group" aria-label="${photo.filter}">
         ${Object.entries(photo.groups).map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${id==='all'}">${h(label)}</button>`).join('')}
         <output aria-live="polite">${photo.photos.length} / ${photo.photos.length}</output>
@@ -91,7 +93,7 @@ export function galleryPage(ctx,ui) {
        <div class="photo-grid">${photo.photos.map((p,n)=>ui.figure(p.key,n<3)).join('')}</div>
      </div>
     </section>
-    <section id="singapore" class="section field-story"><div class="shell split">
+    <section id="singapore" class="section field-story"><div class="shell place-name" aria-hidden="true" lang="en"><span>MARINA BAY</span><small>SINGAPORE</small></div><div class="shell split">
        <div>${ui.kicker(photo.feature)}<h2>${h(photo.featureTitle)}</h2><p>${h(photo.featureText)}</p>${ui.link('drones#combined',w.moreShow)}</div>
        <figure>${ui.photograph('drone_team_singapore')}<figcaption>${h(photo.photos[7].title)}</figcaption></figure>
     </div></section>

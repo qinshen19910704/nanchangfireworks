@@ -70,9 +70,8 @@ export function dronePage(ctx,ui) {
    ['Peut-on associer drones et feux d’artifice ?','Oui. Nous pouvons associer une séquence de drones à un final pyromusical. Nous étudions le site, les exigences locales et le calendrier avant de confirmer cette formule.'],
    ['Quand contacter votre équipe ?','Prévoyez en général 2 à 4 semaines pour des drones seuls et 4 à 6 semaines pour un spectacle combiné. Les déplacements, la réservation du site et les autorisations peuvent demander plus de temps.']
  ]);
- return `${pageHero({title,description,tag:t('Nanjing Modern Drone','南京摩登航空','Nanjing Modern Drone','Nanjing Modern Drone'),actions:button('contact?topic=drones',w.planShow)+ui.playButton('dark')+button('gallery',w.viewGallery,'ghost','')})}
-   ${steps(t('What will your audience see?','让观众在夜空中看见什么？','¿Qué verá tu público?','Que verra votre public ?'),choreography,t('Custom choreography','图案定制','Coreografías a medida','Chorégraphie sur mesure'))}
-   <section class="section" id="combined"><div class="shell split">
+ return `${pageHero({title,description,tag:t('Nanjing Modern Drone','南京摩登航空','Nanjing Modern Drone','Nanjing Modern Drone'),actions:button('contact?topic=drones',w.planShow)+ui.playButton('dark')})}
+   <section class="section" id="combined"><div class="shell place-name" aria-hidden="true" lang="en"><span>MARINA BAY</span><small>SINGAPORE</small></div><div class="shell split">
     <figure>${photograph('drone_hero')}<figcaption>${ctx.photo.photos[0].title}</figcaption></figure>
     <div>${kicker(t('Combined shows','联合演出','Espectáculos combinados','Spectacles combinés'))}
      <h2>${t('Drones and a fireworks finale','无人机与音乐焰火联动','Drones y final pirotécnico','Drones et final pyrotechnique')}</h2>
@@ -80,6 +79,7 @@ export function dronePage(ctx,ui) {
      <div class="actions">${link('gallery#singapore',ctx.photo.featureTitle)}${link('contact?topic=combined',w.quote)}</div>
     </div>
    </div></section>
+   ${steps(t('What will your audience see?','让观众在夜空中看见什么？','¿Qué verá tu público?','Que verra votre public ?'),choreography,t('Custom choreography','图案定制','Coreografías a medida','Chorégraphie sur mesure'))}
    <section class="section platform"><div class="shell divided"><div>
      ${kicker(t('Flight team','飞行团队','Equipo de vuelo','Équipe de vol'))}
      <h2>${t('The ECO fleet','ECO 表演机群','La flota ECO','La flotte ECO')}</h2>

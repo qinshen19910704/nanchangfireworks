@@ -6,6 +6,7 @@ import { immersive, pyro, nmd } from './experience.mjs';
 const version = file => createHash('sha256').update(readFileSync(new URL('../assets/'+file, import.meta.url))).digest('hex').slice(0,9);
 export const previewRevision=version('factory/sky.js');
 const inside=version('views/inside.css');
+const edition=version('edition/posters.css'),reel=version('edition/reel.js');
 const css=version('style.css'), js=version('site.js');
 const roomCss=version('experience/room.css'), roomScript=version('experience/room.js');
 const openingCss=version('opening/opening.css'), show=version('opening/show.js');
@@ -64,12 +65,20 @@ export function head(ctx) {
  const {lang,page,i,m,root} = ctx;
  const [title,desc]=m, url=canonical(page,i);
  const alternates = [...languages.map((l,j)=>[l.html,canonical(page,j)]),['x-default',canonical(page,0)]];
- const ogImages={gallery:'images/drone_campus_dragon.jpg',drones:'images/drone_campus_hands.jpg',about:'images/factory_assembly2.jpg',aircraft:'assets/brands/drone.jpg',home:'assets/brands/sky-'+ctx.lang.id+'.jpg',contact:'assets/brands/factories.jpg'};
- const social=ogImages[page]||'assets/brands/fireworks.jpg';
- const socialName=ctx.photo.photos.find(p=>p.path===social)?.alt||(
-   page==='home'?ctx.t('Nanchang Fireworks · Fireworks and a phoenix drone light show illustration','南昌烟花实业 · 凤凰无人机编队与烟花联动模拟','Nanchang Fireworks · Simulación de un fénix con drones y pirotecnia','Nanchang Fireworks · Simulation de feux d’artifice et de drones formant un phénix'):
-   social.endsWith('/factories.jpg')?brand+' · '+pyro+' / '+nmd:
-   social.endsWith('/fireworks.jpg')?pyro+' · '+ctx.w.nav.fireworks:nmd+' · '+ctx.w.nav.aircraft);
+ const social=page==='home'?'assets/brands/sky-'+lang.id+'.jpg':'assets/edition/share/'+page+'-'+lang.id+'.jpg';
+ const subject={
+    home:ctx.t('Fireworks and a phoenix drone light show illustration','凤凰无人机编队与烟花联动模拟','Simulación de un fénix con drones y pirotecnia','Simulation de feux d’artifice et de drones formant un phénix'),
+    fireworks:pyro+' · '+ctx.t('Liuyang fireworks factory, golden dragon illustration','浏阳烟花工厂，金龙焰火效果示意','Fábrica de Liuyang, ilustración de un dragón dorado','Usine de Liuyang, illustration d’un dragon doré'),
+    aircraft:nmd+' · '+ctx.t('ECO show drone illustration','ECO 表演无人机外观示意','Ilustración del dron de espectáculo ECO','Illustration du drone de spectacle ECO'),
+    drones:ctx.t('Whale formation concept','无人机鲸鱼编队效果示意','Concepto de una ballena formada por drones','Concept de baleine en drones'),
+    gallery:ctx.photo.photos[3].alt,
+    catalog:pyro+' · '+ctx.t('Fireworks collections, effect illustrations','烟花产品目录，焰火效果示意','Catálogo, ilustraciones de efectos','Catalogue, illustrations des effets'),
+    oem:ctx.t('Private label, illustrated packaging sample','烟花贴牌，锦鲤包装图样示意','Marca propia, ejemplo de embalaje ilustrado','Marque propre, exemple d’emballage illustré'),
+    export:ctx.t('Export orders, shipping illustration','工厂出口，海运场景示意','Exportación, ilustración del transporte','Export, illustration du transport'),
+    about:ctx.t('Our company since 1990','公司创立于 1990 年','Nuestra empresa desde 1990','Notre société depuis 1990'),
+    contact:ctx.t('Contact our Liuyang and Nanjing factories','联系浏阳烟花工厂和南京表演无人机工厂','Contacta con nuestras fábricas de Liuyang y Nankín','Contactez nos usines de Liuyang et Nankin')
+ };
+ const socialName=(i===1?'南昌烟花实业':brand)+' · '+subject[page];
  return `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,7 +97,7 @@ export function head(ctx) {
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${base+social}">
   <meta property="og:image:alt" content="${h(socialName)}">
-  ${social.startsWith('assets/brands/')?'<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">':''}
+  ${social.endsWith('.jpg')?'<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">':''}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${h(title)}">
   <meta name="twitter:description" content="${h(desc)}">
@@ -101,7 +110,9 @@ export function head(ctx) {
   ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js${name==='remote'?'?v=light1':''}">`).join('\n  '):''}
   <link rel="stylesheet" href="${root}assets/style.css?v=${css}">
   ${immersive(page)?`<link rel="stylesheet" href="${root}assets/experience/room.css?v=${roomCss}">`:''}
-  ${page!=='home'?`<link rel="stylesheet" href="${root}assets/views/inside.css?v=${inside}">`:''}
+  ${page!=='home'?`<link rel="stylesheet" href="${root}assets/views/inside.css?v=${inside}">
+  <link rel="stylesheet" href="${root}assets/edition/posters.css?v=${edition}">${['drones','fireworks','gallery','catalog'].includes(page)?`
+  <script src="${root}assets/edition/reel.js?v=${reel}" defer></script>`:''}`:''}
   ${page==='home'?`<link rel="stylesheet" href="${root}assets/opening/opening.css?v=${openingCss}">
   <script type="module" src="${root}assets/opening/show.js?v=${show}"></script>
   `:''}<script type="application/ld+json">${structured(ctx)}</script>

@@ -1,4 +1,4 @@
-import {panorama,caption,pageImage,subjectSketch} from './views.mjs';
+import {coverPage,star,motif,closePrint} from './exhibition.mjs';
 import { languages, routes, phone, email, telephone, legal } from './site.mjs';
 import { icon } from './icons.mjs';
 import {logo,pyro,nmd} from './experience.mjs';
@@ -57,7 +57,7 @@ export function components(ctx) {
     </header>`;
  }
  function footer() {
-   return `<footer class="footer"><div class="wide">
+   return `<footer class="footer"><div class="wide">${page==='home'?'':`<div class="imprint" aria-hidden="true"><span>NANCHANG</span>${star(36)}<span>FIREWORKS</span></div>`}
      <div class="footer-grid">
       <div class="foot-brand">${brand()}<p>${h(w.footerText)}</p>
        <div class="foot-partners">
@@ -96,22 +96,16 @@ export function components(ctx) {
    return `<picture class="plant-photo"><source media="(min-width: 700px)" srcset="${root}assets/factory/${p.key}.webp">${photograph(key,'',priority)}</picture>`;
  }
  function pageHero({title,description,actions='',tag=''}) {
-   return `<section class="scene">
-    <div class="scene-art">${pageImage(ctx,artwork,photograph,plantPhoto)}</div>
-    <div class="shell scene-shell">
-      <div class="scene-copy">${bread()}${tag?kicker(tag):''}
-       <h1>${h(title)}</h1><p>${h(description)}</p>
-       ${actions?`<div class="btn-row">${actions}</div>`:''}</div>
-      ${caption(ctx)}
-    </div>
-   </section>`;
+   return coverPage(ctx,{bread,link,button,photograph,plantPhoto},{
+     title:h(title),description:h(description),actions,tag:h(tag)
+   });
  }
  function stats(facts) {
    return `<div class="facts"><dl class="shell" id="group">${['1990','19','5','1,000<span>+</span>'].map((v,n)=>`<div><dt>${h(facts[n])}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
  }
  function steps(title,items,tag=w.process) {
-   return `<section class="section steps" id="process"><div class="shell">${heading(tag,title)}
-    <ol class="steps-grid">${items.map(([name,desc],n)=>`<li>${page==='drones'?subjectSketch(n):''}<span aria-hidden="true">${pad(n+1)}</span><h3>${h(name)}</h3><p>${h(desc)}</p></li>`).join('')}</ol>
+   return `<section class="section steps" id="process"><div class="shell">${heading(tag,title,page==='drones'?t('Formation concepts','编队创意示意','Conceptos de formación','Concepts de formation'):page==='oem'?t('Packaging concepts','包装效果示意','Conceptos de envase','Concepts d’emballage'):'')}
+    <ol class="steps-grid">${items.map(([name,desc],n)=>`<li>${motif(ctx,n)}<span aria-hidden="true">${pad(n+1)}</span><h3>${h(name)}</h3><p>${h(desc)}</p></li>`).join('')}</ol>
    </div></section>`;
  }
  function comparison(title,intro,list=plans,more='') {
@@ -135,7 +129,7 @@ export function components(ctx) {
      </div></section>`;
  }
  const booking = (to='contact',label=w.quote,title=w.cta,lead=w.ctaText) =>
-   `<section class="cta" id="contact">${page==='home'?'':panorama(ctx,'silk',true)}<div class="shell">
+   `<section class="cta" id="contact">${page==='home'?'':closePrint()}<div class="shell">
       <div>${kicker('Nanchang Fireworks')}<h2>${h(title)}</h2><p>${h(lead)}</p></div>
       <div class="cta-actions">${button(to,label,'white','northeast')}<a class="direct" href="mailto:${email}">${email}</a></div>
    </div></section>`;

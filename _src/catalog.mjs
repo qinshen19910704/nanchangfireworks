@@ -44,9 +44,12 @@ export function catalogPage(ctx,ui) {
     <form class="order-selection shell" method="get" action="${url('contact')}">
      <input type="hidden" name="topic" value="catalog">
      <fieldset><legend class="sr">${label}</legend>
+      <div class="selection-head"><h2>${t("Choose by effect","按效果选择系列","Elige por efecto","Choisissez par effet")}</h2><div class="view-modes js-only" role="group" aria-label="${t("Catalog layout","目录排版","Vista del catálogo","Affichage du catalogue")}">
+        <button type="button" data-layout="cards" aria-pressed="true">${icon('grid')}${t("Grid","大图","Cuadrícula","Grille")}</button>
+        <button type="button" data-layout="list" aria-pressed="false">${icon('menu')}${t("List","列表","Lista","Liste")}</button></div></div>
       <div class="range-grid">${collection.map(([id,name,text],n)=>`<label id="${id}" class="range range-${id}">
         <input name="range[]" type="checkbox" value="${id}" aria-label="${h(name)}">
-        <span class="tick">${icon('check')}</span>
+        <span class="tick">${icon('check')}${icon('plus')}</span>
         <span class="range-graphic" aria-hidden="true"><span>0${n+1}</span>
          <span class="tile-effects fx-${n}"></span>
         </span>

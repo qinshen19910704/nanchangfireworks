@@ -1,4 +1,3 @@
-import {panorama} from './views.mjs';
 import { legal, email, telephone, phone } from './site.mjs';
 import { ranges } from './catalog.mjs';
 import { escape as h } from './components.mjs';
@@ -43,7 +42,7 @@ export function contactPage(ctx, ui) {
  ];
  const field=(n,name,autocomplete,required=true,type='text')=>`<div class="field"><label for="${name}">${labels[n]}${required?'':` <small>(${labels[6]})</small>`}</label>
       <input type="${type}" id="${name}" name="${name}" autocomplete="${autocomplete}" maxlength="${type==='email'?160:96}"${required?' required':''}></div>`;
- return `<section class="contact-section">${panorama(ctx,'silk')}
+ return `<section class="contact-section">${postalSky()}
    <div class="shell">
     ${bread()}
     <div class="contact-layout">
@@ -54,6 +53,7 @@ export function contactPage(ctx, ui) {
       </div>
       <form class="enquiry js-only" action="mailto:${email}" method="post" enctype="text/plain"
         data-to="${email}" data-ready="${h(ready)}" data-done="${h(done)}" data-manual="${h(manual)}" data-invalid="${h(invalid)}">
+       <div class="mail-print" aria-hidden="true"><span>NANCHANG FIREWORKS<br>LIUYANG &nbsp; · &nbsp; CHINA</span><svg viewBox="0 0 131 52" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="104" cy="26" r="24.5"/><circle cx="104" cy="26" r="20"/><path d="M0 11q12-6 25 0t25 0t25 0M0 19q12-6 25 0t25 0t25 0M0 27q12-6 25 0t25 0t25 0M0 35q12-6 25 0t25 0t25 0M0 43q12-6 25 0t25 0t25 0M91 25l28-11-9 25-5-10-14-4zm14 4 13-14m-13 14-6 6 2-7"/></svg></div>
        <div class="field"><label for="topic">${labels[4]}</label><select id="topic" name="topic">
           ${Object.entries(topics).map(([key,name])=>`<option value="${key}"${key==='other'?' selected':''}>${h(name)}</option>`).join('')}
        </select></div>
@@ -76,4 +76,17 @@ export function contactPage(ctx, ui) {
       <noscript><p><a class="btn primary" href="mailto:${email}">${open}${icon('mail')}</a></p></noscript>
     </div>
    </div></section>`;
+}
+
+function postalSky(){
+ const arcs=Array.from({length:19},(_,n)=>`<ellipse cx="370" cy="373" rx="${30+n*17}" ry="347"/>`).join('');
+ const latitudes=Array.from({length:17},(_,n)=>{
+  const h=(n-8)*38, w=Math.sqrt(347**2-h*h);
+  return `<path d="M${370-w} ${373+h}q${w} ${115*(w/347)**2} ${w*2} 0"/>`;
+ }).join('');
+ return `<svg aria-hidden="true" class="post-sky" viewBox="0 0 740 740" fill="none" stroke="currentColor">
+  <g transform="rotate(-25 370 370)" stroke-width="1.4" stroke-dasharray="1 4"><circle cx="370" cy="373" r="347"/>${arcs}${latitudes}</g>
+  <ellipse cx="365" cy="375" rx="380" ry="100" transform="rotate(-33 365 375)" stroke-width="2"/>
+  <circle cx="635" cy="159" r="8" fill="currentColor"/>
+ </svg>`;
 }

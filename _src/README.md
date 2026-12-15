@@ -44,6 +44,15 @@ The homepages and factory pages support `#drone-3d` and `#fireworks-3d` links. `
 - `room.js` runs the full-screen experience. Use the arrow keys, +, −, Home and Escape or the on-screen buttons. Drag to orbit and pinch to zoom. Reduced motion starts both modes paused.
 - `capture.js` renders a branded image locally when requested. `codes.js` contains only QR matrices for the eight localized home links. If these URLs change, regenerate them from the four canonical home URLs with the two showroom fragments and error correction level Q. Test each exported JPEG by decoding the QR code. Each code opens the corresponding showroom in the visitor’s language. The exported image preserves the chosen view.
 
+## Interior pages
+
+- `exhibition.mjs` generates the opening compositions. The gallery uses original photography. Keep the illustration labels in `views.mjs` visible on pages with simulated imagery.
+- `assets/views/inside.css` contains common interior rules. `assets/edition/posters.css` sets type, responsive framing, spreads and the enquiry layout. These files are excluded from the homepage.
+- `assets/edition/reel.js` enables manual poster selection and the catalog list switch. The first scene and all product information are ordinary HTML. Alternate large pictures live in templates and load on selection. Controls accept arrow keys, Home and End.
+- Each inner page has a 1200 × 630 JPEG in `assets/edition/share/`. Regenerate these localized covers when the corresponding art, names or contact details change. The JPEGs are for link previews and should stay out of the first-view download.
+- The Liuyang brush lettering uses the two-character Ma Shan Zheng subset from Google Fonts. Retain the bundled OFL notice. The dragon, whale, wrapping print and seaborne cargo are AI-generated design concepts. The three constellation studies are procedural illustrations. The thumbnails of the assembly line, the field and the performances are derivatives of the original company photographs.
+- Before publishing, test manual scene selection, the catalog list and grid, selections across languages, the two factory showrooms and the mobile enquiry flow. Verify 320, 390, 768, 820, 1366, 1440, 1920 and 2560 px widths with long translated headings.
+
 ## Photography and artwork
 
 - `photos.mjs` identifies the team's workshop, field and performance photos in `images/`. The gallery and image sitemap link to the originals. Use the same stem and aspect ratio in `assets/previews/` for thumbnails. Several large layouts also use a WebP version in `assets/factory/`. Keep photo captions, dimensions, and alternate text accurate in each language.

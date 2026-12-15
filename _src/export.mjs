@@ -1,3 +1,4 @@
+import {panorama} from './views.mjs';
 import {escape as h} from './components.mjs';
 
 export function exportPage(ctx,ui) {
@@ -72,7 +73,7 @@ export function exportPage(ctx,ui) {
   return `${pageHero({title,description,tag:'After Dark Pyro',actions:button('catalog',w.catalog)+button('contact?topic=export',w.quote,'ghost','northeast')})}
     ${comparison(optionsTitle,optionsDesc,plans.slice(0,2))}
     ${steps(t('Your export order','烟花出口流程','Tu pedido de exportación','Votre commande à l’export'),stepsText)}
-    <section class="section docs" id="compliance">
+    <section class="section docs" id="compliance"><div class="port">${panorama(ctx,'passage',true)}<span>${t('Shipping illustration','海运场景示意','Ilustración del transporte','Illustration du transport')}</span></div>
      <div class="shell divided">
       <div>${kicker(t('Documentation','出口资料','Documentación','Documentation'))}
        <h2>${h(t('Documents for your market','按市场核对产品文件','Documentos para tu mercado','Documents pour votre marché'))}</h2>
