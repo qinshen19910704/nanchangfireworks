@@ -3,7 +3,7 @@ import {icon} from './icons.mjs';
 export const pyro = 'After Dark Pyro';
 export const nmd = 'Nanjing Modern Drone Manufacture';
 export const immersive = page => ['home','aircraft','fireworks'].includes(page);
-export const logo = (root,alt='',cls='') => `<img class="${cls}" src="${root}images/logo.png" width="630" height="770" fetchpriority="low" alt="${alt}">`;
+export const logo = (root,alt='',cls='') => `<img class="${cls}" src="${root}images/logo.png" srcset="${root}assets/brands/after-dark-90.png 90w, ${root}assets/brands/after-dark-180.png 180w, ${root}images/logo.png 630w" sizes="(max-width: 740px) 40px, 60px" width="630" height="770" fetchpriority="low" alt="${alt}">`;
 export const wings = (root,night=false,symbol=false,alt='Nanjing Modern Drone') => `<img src="${root}assets/brands/nmd${symbol?'-mark':''}${night?'-night':''}.svg" width="${symbol?205:716}" height="138" alt="${alt}">`;
 export function cover(ctx,art) {
  const {t,root}=ctx, base=root+'assets/experience/'+art;

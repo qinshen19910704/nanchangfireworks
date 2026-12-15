@@ -94,7 +94,8 @@ export function head(ctx) {
   <meta name="twitter:description" content="${h(desc)}">
   <meta name="twitter:image" content="${base+social}">
   <meta name="twitter:image:alt" content="${h(socialName)}">
-  <link rel="icon" href="${root}images/logo.png" type="image/png">
+  <link rel="icon" href="${root}images/logo.png" type="image/png" sizes="630x770">
+  <link rel="icon" href="${root}assets/brands/after-dark-90.png" type="image/png">
   <link rel="apple-touch-icon" href="${root}images/logo.png">
   <link rel="preload" href="${root}assets/factory/Space.woff2" as="font" type="font/woff2" crossorigin>
   ${page==='home'?['bounds','remote','sound'].map(name=>`<link rel="modulepreload" href="${root}assets/opening/${name}.js${name==='remote'?'?v=light1':''}">`).join('\n  '):''}

@@ -57,6 +57,8 @@ for (const [page,files] of Object.entries(routes)) {
     has('href="tel:'+telephone+'"');
     has('images/logo.png" type="image/png"');
     has('class="heritage"');
+    for(const size of [90,180])has('assets/brands/after-dark-'+size+'.png '+size+'w');
+    has('images/logo.png 630w');
     has(pyro);
     has(nmd);
     assert(!/factory\/(?:app\.svg|mark\.svg|icon-\d+\.png)/.test(html),file+' unexpected identity');
